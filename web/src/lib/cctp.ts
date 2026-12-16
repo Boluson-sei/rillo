@@ -86,17 +86,18 @@ export async function connectEvm(chain: EvmChainKey) {
     await wallet.addChain({ chain: c });
     await wallet.switchChain({ id: c.id });
   }
-  const pub = createPublicClient({ chain: c, transport: http(EVM_CHAINS[chain].rpc) });
-  const balance = await pub.readContract({
-    address: EVM_CHAINS[chain].usdc,
-    abi: erc20,
-    functionName: "balanceOf",
-    args: [account],
-  });
-  return { account, balance };
+  const pub = reader(chain);
+  const [balance, gas] = await Promise.all([
+    pub.readContract({ address: EVM_CHAINS[chain].usdc, abi: erc20, functionName: "balanceOf", args: [account] }),
+    pub.getBalance({ address: account }),
+  ]);
+  return { account, balance, gas };
 }
 
 export type BurnStep = "approve" | "burn" | "attest" | "settle" | "done";
+
+/** Enough native ETH for an approval and a burn on a testnet, with room to spare. */
+export const MIN_GAS_WEI = 300_000_000_000_000n; // 0.0003 ETH
 
 /** What's happening inside a step: waiting for the wallet, or for the chain (with the tx hash). */
 export type StepInfo = { wait: "wallet" } | { wait: "chain"; hash: string };

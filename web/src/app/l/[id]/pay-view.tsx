@@ -17,7 +17,7 @@ import {
   usdcStatus,
   type Link as RLink,
 } from "@/lib/rillo";
-import { burn, burnAmounts, connectEvm, fastFeeBps, waitForAttestation, type BurnStep, type StepInfo } from "@/lib/cctp";
+import { MIN_GAS_WEI, burn, burnAmounts, connectEvm, fastFeeBps, waitForAttestation, type BurnStep, type StepInfo } from "@/lib/cctp";
 import { useWallet } from "@/lib/wallet";
 import { setStored, useStored } from "@/lib/client";
 
@@ -267,7 +267,7 @@ const STEPS: { key: BurnStep; label: string }[] = [
 function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amount: bigint | null }) {
   const cfg = EVM_CHAINS[chain];
   const router = useRouter();
-  const [acct, setAcct] = useState<{ account: string; balance: bigint } | null>(null);
+  const [acct, setAcct] = useState<{ account: string; balance: bigint; gas: bigint } | null>(null);
   const [feeBps, setFeeBps] = useState<number | null>(null);
   const [step, setStep] = useState<BurnStep | null>(null);
   const [info, setInfo] = useState<StepInfo | null>(null);
@@ -440,7 +440,35 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
               , plus a little {cfg.name} ETH for gas.
             </Notice>
           )}
-          <PayButton onClick={go} disabled={!plan || acct.balance < plan.amount}>
+          {acct.gas < MIN_GAS_WEI && (
+            <Notice>
+              This wallet has no {cfg.name} ETH to pay the network fee, so MetaMask can&apos;t send the payment. Get a
+              little free test ETH (0.001 is plenty) and press Check again.
+              {cfg.key === "ethereum" && (
+                <>
+                  {" "}
+                  The{" "}
+                  <a className="underline underline-offset-4" href="https://sepolia-faucet.pk910.de" target="_blank" rel="noreferrer">
+                    Sepolia PoW faucet
+                  </a>{" "}
+                  works without a mainnet balance: keep its page open a few minutes while it earns test ETH.
+                </>
+              )}
+            </Notice>
+          )}
+          {acct.gas < MIN_GAS_WEI && (
+            <button
+              type="button"
+              className="self-start text-[13px] text-sand underline underline-offset-4"
+              onClick={async () => {
+                const a = await connectEvm(chain);
+                setAcct({ account: a.account, balance: a.balance, gas: a.gas });
+              }}
+            >
+              Check again
+            </button>
+          )}
+          <PayButton onClick={go} disabled={!plan || acct.balance < plan.amount || acct.gas < MIN_GAS_WEI}>
             {plan ? `Pay from ${cfg.short}` : "Enter an amount"}
           </PayButton>
         </>
@@ -451,7 +479,7 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
             setErr("");
             try {
               const a = await connectEvm(chain);
-              setAcct({ account: a.account, balance: a.balance });
+              setAcct({ account: a.account, balance: a.balance, gas: a.gas });
             } catch (e) {
               setErr(explainError(e));
             }
