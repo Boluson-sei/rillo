@@ -1,0 +1,172 @@
+/**
+ * Paying a Rillo link from an EVM chain with Circle CCTP V2.
+ *
+ * The burn sends USDC to Circle's CctpForwarder on Stellar (as both
+ * mintRecipient and destinationCaller, as Circle requires), with a hook that
+ * names the Rillo contract as the final recipient and carries the link id.
+ * Rillo's `settle_cctp` then mints and splits it in one Stellar transaction.
+ */
+import { StrKey } from "@stellar/stellar-sdk";
+import {
+  createPublicClient,
+  createWalletClient,
+  custom,
+  http,
+  parseAbi,
+  toHex,
+  type EIP1193Provider,
+} from "viem";
+import { baseSepolia, sepolia } from "viem/chains";
+import { CCTP, EVM_CHAINS, RILLO_CONTRACT, type EvmChainKey } from "./config";
+
+const VIEM_CHAIN = { base: baseSepolia, ethereum: sepolia } as const;
+
+const erc20 = parseAbi([
+  "function balanceOf(address) view returns (uint256)",
+  "function allowance(address owner, address spender) view returns (uint256)",
+  "function approve(address spender, uint256 amount) returns (bool)",
+]);
+
+const tokenMessenger = parseAbi([
+  "function depositForBurnWithHook(uint256 amount, uint32 destinationDomain, bytes32 mintRecipient, address burnToken, bytes32 destinationCaller, uint256 maxFee, uint32 minFinalityThreshold, bytes hookData)",
+]);
+
+/** 32 bytes of a Stellar C-address, as hex for an EVM bytes32. */
+export function contractBytes32(c: string): `0x${string}` {
+  return toHex(StrKey.decodeContract(c));
+}
+
+/** Forwarder hook: 24 zero bytes | u32 version 0 | u32 length | recipient strkey | link id (u64 BE). */
+export function hookData(linkId: number, recipient = RILLO_CONTRACT): `0x${string}` {
+  const strkey = new TextEncoder().encode(recipient);
+  const out = new Uint8Array(32 + strkey.length + 8);
+  const view = new DataView(out.buffer);
+  view.setUint32(24, 0);
+  view.setUint32(28, strkey.length);
+  out.set(strkey, 32);
+  view.setBigUint64(32 + strkey.length, BigInt(linkId));
+  return toHex(out);
+}
+
+/** Circle's fast-transfer fee for this route, in basis points (may be fractional). */
+export async function fastFeeBps(chain: EvmChainKey): Promise<number> {
+  try {
+    const r = await fetch(`${CCTP.iris}/v2/burn/USDC/fees/${EVM_CHAINS[chain].domain}/${CCTP.stellarDomain}`);
+    const rows = (await r.json()) as { finalityThreshold: number; minimumFee: number }[];
+    return rows.find((x) => x.finalityThreshold === CCTP.fastFinality)?.minimumFee ?? 1;
+  } catch {
+    return 1;
+  }
+}
+
+/**
+ * How much to burn (6 decimals) so that `target6` reaches Stellar after
+ * Circle's fast fee, and the maxFee to allow.
+ */
+export function burnAmounts(target6: bigint, feeBps: number): { amount: bigint; maxFee: bigint } {
+  const bps = BigInt(Math.ceil(feeBps * 100)); // in 1/100 bps
+  const fee = (target6 * bps + 1_000_000n - 1n) / (1_000_000n - bps) + 1n;
+  return { amount: target6 + fee, maxFee: fee };
+}
+
+function provider(): EIP1193Provider {
+  const eth = (globalThis as { ethereum?: EIP1193Provider }).ethereum;
+  if (!eth) throw new Error("No EVM wallet found. Install MetaMask (or another browser wallet) to pay from Base or Ethereum.");
+  return eth;
+}
+
+export async function connectEvm(chain: EvmChainKey) {
+  const c = VIEM_CHAIN[chain];
+  const wallet = createWalletClient({ chain: c, transport: custom(provider()) });
+  const [account] = await wallet.requestAddresses();
+  try {
+    await wallet.switchChain({ id: c.id });
+  } catch {
+    await wallet.addChain({ chain: c });
+    await wallet.switchChain({ id: c.id });
+  }
+  const pub = createPublicClient({ chain: c, transport: http(EVM_CHAINS[chain].rpc) });
+  const balance = await pub.readContract({
+    address: EVM_CHAINS[chain].usdc,
+    abi: erc20,
+    functionName: "balanceOf",
+    args: [account],
+  });
+  return { account, balance };
+}
+
+export type BurnStep = "approve" | "burn" | "attest" | "settle" | "done";
+
+/** Approve (if needed) and burn on the EVM chain. Returns the burn tx hash. */
+export async function burn(
+  chain: EvmChainKey,
+  linkId: number,
+  amount: bigint,
+  maxFee: bigint,
+  onStep: (s: BurnStep, info?: string) => void,
+): Promise<`0x${string}`> {
+  const cfg = EVM_CHAINS[chain];
+  const c = VIEM_CHAIN[chain];
+  const wallet = createWalletClient({ chain: c, transport: custom(provider()) });
+  const pub = createPublicClient({ chain: c, transport: http(cfg.rpc) });
+  const [account] = await wallet.requestAddresses();
+
+  const allowance = await pub.readContract({
+    address: cfg.usdc,
+    abi: erc20,
+    functionName: "allowance",
+    args: [account, CCTP.tokenMessengerV2],
+  });
+  if (allowance < amount) {
+    onStep("approve");
+    const h = await wallet.writeContract({
+      account,
+      chain: c,
+      address: cfg.usdc,
+      abi: erc20,
+      functionName: "approve",
+      args: [CCTP.tokenMessengerV2, amount],
+    });
+    await pub.waitForTransactionReceipt({ hash: h });
+  }
+
+  onStep("burn");
+  const forwarder = contractBytes32(CCTP.forwarder);
+  const hash = await wallet.writeContract({
+    account,
+    chain: c,
+    address: CCTP.tokenMessengerV2,
+    abi: tokenMessenger,
+    functionName: "depositForBurnWithHook",
+    args: [amount, CCTP.stellarDomain, forwarder, cfg.usdc, forwarder, maxFee, CCTP.fastFinality, hookData(linkId)],
+  });
+  const receipt = await pub.waitForTransactionReceipt({ hash });
+  if (receipt.status !== "success") throw new Error("The burn transaction failed on " + cfg.name + ".");
+  return hash;
+}
+
+/** Polls Circle's attestation service until the message is signed. */
+export async function waitForAttestation(
+  chain: EvmChainKey,
+  burnTx: string,
+  signal?: AbortSignal,
+): Promise<{ message: string; attestation: string }> {
+  const url = `${CCTP.iris}/v2/messages/${EVM_CHAINS[chain].domain}?transactionHash=${burnTx}`;
+  for (let i = 0; i < 400; i++) {
+    if (signal?.aborted) throw new Error("Stopped.");
+    try {
+      const r = await fetch(url);
+      if (r.ok) {
+        const j = (await r.json()) as { messages?: { status: string; message: string; attestation: string }[] };
+        const m = j.messages?.[0];
+        if (m && m.status === "complete" && m.attestation && m.attestation !== "PENDING" && m.message !== "0x") {
+          return { message: m.message, attestation: m.attestation };
+        }
+      }
+    } catch {
+      /* keep polling */
+    }
+    await new Promise((res) => setTimeout(res, 3000));
+  }
+  throw new Error("Circle hasn't signed this transfer yet. Keep this page open, or come back with the burn hash.");
+}
