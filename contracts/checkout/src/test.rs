@@ -70,6 +70,7 @@ fn setup<'a>() -> T<'a> {
     env.mock_all_auths_allowing_non_root_auth();
     let issuer = Address::generate(&env);
     let sac = env.register_stellar_asset_contract_v2(issuer);
+    sac.issuer().set_flag(soroban_sdk::testutils::IssuerFlags::RevocableFlag);
     let usdc_id = sac.address();
     let fwd_id = env.register(MockForwarder, (usdc_id.clone(),));
     let admin = Address::generate(&env);
@@ -163,6 +164,24 @@ fn referrer_gets_a_quarter_of_the_fee_in_the_same_call() {
     assert_eq!(t.usdc.balance(&t.rillo_id), 0);
     let r = t.rillo.referrals(&friend);
     assert_eq!((r.sellers, r.earned), (1, 1875000));
+}
+
+#[test]
+fn a_referrer_who_cannot_receive_never_blocks_the_sale() {
+    let t = setup();
+    let friend = Address::generate(&t.env);
+    let (seller, id) = seller_with_link(&t, KIND_FIXED, 100 * USDC, Some(friend.clone()));
+    t.usdc_admin.set_authorized(&friend, &false); // the referrer's USDC is frozen
+    let buyer = Address::generate(&t.env);
+    t.usdc_admin.mint(&buyer, &(100 * USDC));
+
+    t.rillo.pay(&buyer, &id, &(100 * USDC));
+
+    assert_eq!(t.usdc.balance(&seller), 99_2500000);
+    assert_eq!(t.usdc.balance(&friend), 0);
+    assert_eq!(t.usdc.balance(&t.treasury), 7500000); // the full fee
+    assert_eq!(t.usdc.balance(&t.rillo_id), 0);
+    assert_eq!(t.rillo.referrals(&friend).earned, 0);
 }
 
 #[test]

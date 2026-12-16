@@ -213,6 +213,22 @@ fn split(cfg: &Config, gross: i128, has_ref: bool) -> Split {
     }
 }
 
+/// Sends the referral share. If the referrer can't receive USDC (no trustline,
+/// frozen, removed), the share goes to the treasury instead, so a referrer can
+/// never block a seller's sale. Returns what the referrer actually got.
+fn pay_referral(usdc: &token::Client, from: &Address, referrer: &Address, treasury: &Address, amount: i128) -> i128 {
+    if amount <= 0 {
+        return 0;
+    }
+    match usdc.try_transfer(from, referrer, &amount) {
+        Ok(Ok(())) => amount,
+        _ => {
+            usdc.transfer(from, treasury, &amount);
+            0
+        }
+    }
+}
+
 #[contract]
 pub struct Rillo;
 
@@ -376,10 +392,9 @@ impl Rillo {
         if s.fee - s.referral > 0 {
             usdc.transfer(&payer, &cfg.treasury, &(s.fee - s.referral));
         }
+        let mut s = s;
         if let Some(r) = &referrer {
-            if s.referral > 0 {
-                usdc.transfer(&payer, r, &s.referral);
-            }
+            s.referral = pay_referral(&usdc, &payer, r, &cfg.treasury, s.referral);
         }
         Self::record(&env, link, referrer, Some(payer), cctp::STELLAR_DOMAIN, amount, s);
     }
@@ -414,10 +429,9 @@ impl Rillo {
         if s.fee - s.referral > 0 {
             usdc.transfer(&me, &cfg.treasury, &(s.fee - s.referral));
         }
+        let mut s = s;
         if let Some(r) = &referrer {
-            if s.referral > 0 {
-                usdc.transfer(&me, r, &s.referral);
-            }
+            s.referral = pay_referral(&usdc, &me, r, &cfg.treasury, s.referral);
         }
         Self::record(&env, link, referrer, None, parsed.source_domain, gross, s);
     }

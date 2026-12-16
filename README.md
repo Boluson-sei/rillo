@@ -23,8 +23,9 @@ Freelancers, small online sellers and creators who get paid in dollars by people
 | Receipts read from the chain: `/r/<tx hash>` | [web/src/app/r/[hash]/receipt.tsx](web/src/app/r/%5Bhash%5D/receipt.tsx) |
 | "Pay with Rillo" button for any website: one script tag | [web/public/embed.js](web/public/embed.js) |
 | Fee hard-capped at 2% in contract code; referral share capped at 50% of the fee | `MAX_FEE_BPS`, `MAX_REF_SHARE_BPS` |
+| A referrer can never block a sale: if their wallet can't receive USDC, their share goes to the treasury and the sale completes | `pay_referral` in lib.rs |
 
-Contract tests: 13 passing (`cargo test`), including "contract keeps nothing" checks on every path, replay refusal, wrong-recipient and wrong-chain messages, invoices closing, and fee caps.
+Contract tests: 14 passing (`cargo test`), including "contract keeps nothing" checks on every path, replay refusal, wrong-recipient and wrong-chain messages, invoices closing, and fee caps.
 
 ## On-chain (Stellar testnet)
 
@@ -32,6 +33,7 @@ Contract tests: 13 passing (`cargo test`), including "contract keeps nothing" ch
 |---|---|
 | Rillo contract | [`CDGAID7DT2LE4XDTNWUS6O7VCEPZT4HTM7G2G36PVDTV34FKTSNWVVYY`](https://stellar.expert/explorer/testnet/contract/CDGAID7DT2LE4XDTNWUS6O7VCEPZT4HTM7G2G36PVDTV34FKTSNWVVYY) |
 | Deploy tx | [`24ec96c8…dedf`](https://stellar.expert/explorer/testnet/tx/24ec96c8dff763d0fb21ed9612e6860f8aa79991541c6e6b96537bd219dddedf) |
+| Upgrade to current code (same contract ID) | [`cee7e282…8207`](https://stellar.expert/explorer/testnet/tx/cee7e2820920c1017ee6c2a2ddd17885d9e7e6decacd1da5d5a0a2f7fc808207) |
 | Demo shop `@studio-ada` registered | [`1bd25f9f…e452`](https://stellar.expert/explorer/testnet/tx/1bd25f9f86aed633b2f02b8f0a6bf3d34bf1bd0e9c3e46e6c00157169b5fe452) |
 | Circle USDC (SAC) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 | Circle CctpForwarder (Circle's) | `CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ` |
@@ -67,7 +69,7 @@ To try a payment:
 Needs Rust with the `wasm32v1-none` target and Stellar CLI 30.
 
 ```bash
-cargo test                         # 13 tests
+cargo test                         # 14 tests
 stellar contract build             # target/wasm32v1-none/release/rillo_checkout.wasm
 stellar contract deploy --wasm target/wasm32v1-none/release/rillo_checkout.wasm \
   --source <admin> --network testnet -- \
