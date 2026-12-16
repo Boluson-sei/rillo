@@ -6,6 +6,8 @@ A seller connects a Stellar wallet, picks a shop name and makes links: a product
 
 Built for Stellar Hacks: Full Orbit (December 2026). Runs on **Stellar testnet**.
 
+**Live demo: https://rillostellar.vercel.app** · example shop: https://rillostellar.vercel.app/@studio-ada · example checkout: https://rillostellar.vercel.app/l/2
+
 ## Who it's for
 
 Freelancers, small online sellers and creators who get paid in dollars by people on different chains. Today they either ask buyers to bridge first, or pay 1.5% (Stripe stablecoin payments, limited to some US businesses) to ~2.9% + $0.30 (card checkout). Rillo is 0.75%, open to anyone, and settles into a wallet the seller controls.
