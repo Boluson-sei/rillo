@@ -284,33 +284,31 @@ function toPayment(e: { id: string; txHash: string; ledgerClosedAt: string; topi
   };
 }
 
-/** Recent payments (RPC keeps about a week of events). Optionally for one seller. */
+/** The ledger a getEvents cursor points at (cursors are TOIDs: ledger in the high 32 bits). */
+const cursorLedger = (c: string) => Number(BigInt(c.split("-")[0]) >> 32n);
+
+/**
+ * Recent payments, as far back as the RPC keeps events (about a week).
+ * RPC scans a limited ledger window per request and may return an empty page
+ * with a cursor to continue from, so we page until we reach the latest ledger.
+ */
 export async function recentPayments(seller?: string): Promise<Payment[]> {
-  const latest = await server.getLatestLedger();
-  const topics = [[PAID, "*", seller ? sv.addr(seller).toXDR("base64") : "*"]];
-  let start = Math.max(1, latest.sequence - 17280 * 7);
-  for (let attempt = 0; attempt < 2; attempt++) {
-    try {
-      const out: Payment[] = [];
-      let cursor: string | undefined;
-      for (let page = 0; page < 10; page++) {
-        const res = await server.getEvents(
-          cursor
-            ? { filters: [{ type: "contract", contractIds: [RILLO_CONTRACT], topics }], cursor, limit: 200 }
-            : { filters: [{ type: "contract", contractIds: [RILLO_CONTRACT], topics }], startLedger: start, limit: 200 },
-        );
-        out.push(...res.events.map(toPayment));
-        if (res.events.length < 200) break;
-        cursor = res.cursor;
-      }
-      return out.reverse();
-    } catch (e) {
-      const m = String(e).match(/ledger range:? (\d+) - (\d+)/i) ?? String(e).match(/(\d{5,}) - (\d{5,})/);
-      if (!m) throw e;
-      start = Number(m[1]) + 1;
-    }
+  const health = await server.getHealth();
+  const filters: rpc.Api.EventFilter[] = [
+    {
+      type: "contract",
+      contractIds: [RILLO_CONTRACT],
+      topics: [[PAID, "*", seller ? sv.addr(seller).toXDR("base64") : "*"]],
+    },
+  ];
+  const out: Payment[] = [];
+  let res = await server.getEvents({ filters, startLedger: health.oldestLedger + 1, limit: 200 });
+  for (let page = 0; page < 40; page++) {
+    out.push(...res.events.map(toPayment));
+    if (!res.cursor || cursorLedger(res.cursor) >= res.latestLedger) break;
+    res = await server.getEvents({ filters, cursor: res.cursor, limit: 200 });
   }
-  return [];
+  return out.reverse();
 }
 
 /** Reads one transaction and returns the Rillo payment inside it, if any. */

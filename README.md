@@ -37,6 +37,7 @@ Contract tests: 14 passing (`cargo test`), including "contract keeps nothing" ch
 | Deploy tx | [`24ec96c8…dedf`](https://stellar.expert/explorer/testnet/tx/24ec96c8dff763d0fb21ed9612e6860f8aa79991541c6e6b96537bd219dddedf) |
 | Upgrade to current code (same contract ID) | [`cee7e282…8207`](https://stellar.expert/explorer/testnet/tx/cee7e2820920c1017ee6c2a2ddd17885d9e7e6decacd1da5d5a0a2f7fc808207) |
 | Demo shop `@studio-ada` registered | [`1bd25f9f…e452`](https://stellar.expert/explorer/testnet/tx/1bd25f9f86aed633b2f02b8f0a6bf3d34bf1bd0e9c3e46e6c00157169b5fe452) |
+| First real payment: 2 USDC on Stellar to @boluson (seller 1.985, fee 0.015) | [`a97881a7…814f`](https://stellar.expert/explorer/testnet/tx/a97881a73c874969bc3e20861cddc7c5b78cb65ae69e5dadb47fcfae2075814f) · [receipt](https://rillostellar.vercel.app/r/a97881a73c874969bc3e20861cddc7c5b78cb65ae69e5dadb47fcfae2075814f) |
 | Circle USDC (SAC) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 | Circle CctpForwarder (Circle's) | `CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ` |
 
