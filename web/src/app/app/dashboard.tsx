@@ -212,7 +212,7 @@ function Onboard({ address, onDone }: { address: string; onDone: () => void }) {
         <p className="text-[14px] leading-relaxed text-stone">
           Your wallet will ask you to sign up to two things: accepting USDC (if it doesn&apos;t yet), and creating your shop.
         </p>
-        <Button type="submit" size="lg" variant="glow" disabled={!valid || busy}>
+        <Button type="submit" size="lg" variant="accent" disabled={!valid || busy}>
           {busy ? "Waiting for your wallet…" : "Create my shop"}
         </Button>
         {err && <Notice tone="error">{err}</Notice>}
@@ -400,7 +400,7 @@ function CreateLink({ address, onCreated }: { address: string; onCreated: () => 
           On a {usdc(units)} sale you keep {usdc(units - (units * BigInt(FEE.bps)) / 10000n)} USDC.
         </p>
       )}
-      <Button type="submit" variant="glow" size="lg" disabled={!ok || busy}>
+      <Button type="submit" variant="accent" size="lg" disabled={!ok || busy}>
         {busy ? "Waiting for your wallet…" : "Create link"}
       </Button>
       {err && <Notice tone="error">{err}</Notice>}

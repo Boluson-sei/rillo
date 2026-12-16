@@ -6,7 +6,7 @@ type BtnProps = {
   children: React.ReactNode;
   href?: string;
   onClick?: () => void;
-  variant?: "primary" | "ghost" | "light" | "glow";
+  variant?: "primary" | "ghost" | "light" | "accent";
   size?: "md" | "lg";
   disabled?: boolean;
   type?: "button" | "submit";
