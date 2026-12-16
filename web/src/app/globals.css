@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-riverbed: #0f1d24;
-  --color-deep: #12232c;
-  --color-shoal: #1b313c;
-  --color-reed: #2b4654;
-  --color-mist: #e8eef0;
-  --color-foam: #f5f8f9;
-  --color-stone: #8b9ba5;
-  --color-slate: #4d6370;
-  --color-glacier: #5cd6ea;
-  --color-periwinkle: #8a93ff;
-  --color-signal: #ffd166;
-  --color-danger: #ff7a7a;
-  --color-ok: #6fe3b0;
+  --color-ink: #121110;
+  --color-panel: #1c1a18;
+  --color-raised: #252220;
+  --color-edge: #3a352f;
+  --color-sand: #ece9e4;
+  --color-chalk: #faf9f7;
+  --color-stone: #9a948b;
+  --color-slate: #6e675e;
+  --color-ember: #ff7a2f;
+  --color-flame: #ffb25c;
+  --color-gold: #ffd9b3;
+  --color-danger: #ff7a6b;
+  --color-ok: #7bd88f;
 
   --font-sans: var(--font-onest), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-plex-mono), ui-monospace, monospace;
@@ -39,8 +39,8 @@
 }
 
 html {
-  background: var(--color-riverbed);
-  color: var(--color-mist);
+  background: var(--color-ink);
+  color: var(--color-sand);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -53,26 +53,26 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.water {
-  background-image: linear-gradient(100deg, var(--color-glacier), var(--color-periwinkle));
+.glow {
+  background-image: linear-gradient(100deg, var(--color-ember), var(--color-flame));
 }
 
-/* The glow behind the hero: cold water light rising from below. */
-.riverlight {
+/* The glow behind the hero: warm light rising from below, like a hearth. */
+.haze {
   background:
-    radial-gradient(60% 55% at 72% 112%, rgba(92, 214, 234, 0.2), transparent 70%),
-    radial-gradient(45% 40% at 12% 120%, rgba(138, 147, 255, 0.16), transparent 70%),
-    var(--color-riverbed);
+    radial-gradient(70% 60% at 50% 118%, rgba(255, 122, 47, 0.42), transparent 72%),
+    radial-gradient(40% 35% at 85% 105%, rgba(255, 178, 92, 0.18), transparent 70%),
+    linear-gradient(180deg, #121110 0%, #161311 55%, #1f1410 100%);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-glacier);
+  outline: 2px solid var(--color-ember);
   outline-offset: 3px;
   border-radius: 8px;
 }
 
 ::selection {
-  background: rgba(92, 214, 234, 0.35);
+  background: rgba(255, 122, 47, 0.35);
 }
 
 @media (prefers-reduced-motion: reduce) {

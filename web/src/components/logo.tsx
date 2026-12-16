@@ -7,8 +7,8 @@ export function Mark({ size = 28, className = "" }: { size?: number; className?:
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden className={className}>
       <defs>
         <linearGradient id={`rg-${id}`} x1="2" y1="4" x2="30" y2="28" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#5CD6EA" />
-          <stop offset="1" stopColor="#8A93FF" />
+          <stop stopColor="#FF7A2F" />
+          <stop offset="1" stopColor="#FFB25C" />
         </linearGradient>
       </defs>
       <g stroke={`url(#rg-${id})`} strokeWidth="3" strokeLinecap="round">
@@ -25,7 +25,7 @@ export function Logo({ className = "" }: { className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 ${className}`}>
       <Mark />
-      <span className="text-[22px] font-medium tracking-[-0.04em] text-foam">rillo</span>
+      <span className="text-[22px] font-medium tracking-[-0.04em] text-chalk">rillo</span>
     </span>
   );
 }

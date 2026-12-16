@@ -61,10 +61,10 @@ export function RillDemo() {
               style={{ top: `${Y[i]}%` }}
               className={`absolute left-0 flex h-11 -translate-y-1/2 items-center gap-2 rounded-full pr-4 pl-2 text-[14px] font-medium transition max-md:static max-md:translate-y-0 ${
                 active === i
-                  ? "bg-foam text-riverbed"
+                  ? "bg-chalk text-ink"
                   : s.soon
                     ? "cursor-not-allowed text-slate ring-1 ring-white/[0.06]"
-                    : "bg-white/[0.06] text-mist ring-1 ring-white/10 hover:bg-white/[0.12]"
+                    : "bg-white/[0.06] text-sand ring-1 ring-white/10 hover:bg-white/[0.12]"
               }`}
             >
               <ChainDot k={s.key} dim={s.soon} />
@@ -77,9 +77,9 @@ export function RillDemo() {
         {/* the rills */}
         <svg viewBox="0 0 200 400" preserveAspectRatio="none" className="h-[380px] w-full max-md:hidden" aria-hidden>
           <defs>
-            <linearGradient id="rill-water" x1="0" x2="1">
-              <stop offset="0" stopColor="#5CD6EA" />
-              <stop offset="1" stopColor="#8A93FF" />
+            <linearGradient id="rill-glow" x1="0" x2="1">
+              <stop offset="0" stopColor="#FF7A2F" />
+              <stop offset="1" stopColor="#FFB25C" />
             </linearGradient>
           </defs>
           {Y.map((y, i) => {
@@ -88,12 +88,12 @@ export function RillDemo() {
             const on = active === i && phase !== "idle";
             return (
               <g key={i}>
-                <path d={d} fill="none" stroke="rgba(232,238,240,0.09)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
+                <path d={d} fill="none" stroke="rgba(246,243,238,0.09)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
                 {on && (
                   <path
                     d={d}
                     fill="none"
-                    stroke="url(#rill-water)"
+                    stroke="url(#rill-glow)"
                     strokeWidth="2.5"
                     strokeLinecap="round"
                     strokeDasharray="10 14"
@@ -109,7 +109,7 @@ export function RillDemo() {
 
         {/* the payment link */}
         <div className="flex items-center">
-          <div className="w-full rounded-[24px] bg-foam p-5 text-riverbed shadow-[0_30px_80px_-20px_rgba(92,214,234,0.35)]">
+          <div className="w-full rounded-[24px] bg-chalk p-5 text-ink shadow-[0_30px_90px_-20px_rgba(255,122,47,0.45)]">
             <div className="flex items-center justify-between">
               <span className="text-[13px] text-slate">rillo / @studio-ada</span>
               <Status phase={phase} source={src?.name} />
@@ -118,7 +118,7 @@ export function RillDemo() {
             <p className="tnum mt-1 text-[34px] font-light tracking-[-0.03em]">
               25.00 <span className="text-[16px] font-normal text-slate">USDC</span>
             </p>
-            <div className="mt-5 border-t border-riverbed/10 pt-4 text-[14px]">
+            <div className="mt-5 border-t border-ink/10 pt-4 text-[14px]">
               {phase === "paid" ? (
                 <dl className="tnum grid animate-rise grid-cols-[1fr_auto] gap-y-1.5">
                   <dt className="text-slate">Seller receives</dt>
@@ -149,7 +149,7 @@ export function RillDemo() {
 function Status({ phase, source }: { phase: Phase; source?: string }) {
   if (phase === "paid")
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-signal px-2.5 py-1 text-[12px] font-medium text-riverbed">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-2.5 py-1 text-[12px] font-medium text-ink">
         <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
           <path d="M2.5 6.2 5 8.5l4.5-5" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
         </svg>
@@ -158,12 +158,12 @@ function Status({ phase, source }: { phase: Phase; source?: string }) {
     );
   if (phase === "flowing")
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-full bg-riverbed px-2.5 py-1 text-[12px] font-medium text-foam">
-        <span className="size-1.5 animate-pulse rounded-full bg-glacier" />
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-ink px-2.5 py-1 text-[12px] font-medium text-chalk">
+        <span className="size-1.5 animate-pulse rounded-full bg-ember" />
         Arriving
       </span>
     );
-  return <span className="rounded-full bg-riverbed/[0.06] px-2.5 py-1 text-[12px] text-slate">Unpaid</span>;
+  return <span className="rounded-full bg-ink/[0.06] px-2.5 py-1 text-[12px] text-slate">Unpaid</span>;
 }
 
 export function ChainDot({ k, dim, size = 26 }: { k: string; dim?: boolean; size?: number }) {

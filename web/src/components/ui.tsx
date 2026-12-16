@@ -6,7 +6,7 @@ type BtnProps = {
   children: React.ReactNode;
   href?: string;
   onClick?: () => void;
-  variant?: "primary" | "ghost" | "light" | "water";
+  variant?: "primary" | "ghost" | "light" | "glow";
   size?: "md" | "lg";
   disabled?: boolean;
   type?: "button" | "submit";
@@ -14,10 +14,10 @@ type BtnProps = {
 };
 
 const variants = {
-  primary: "bg-foam text-riverbed hover:bg-white",
-  light: "bg-riverbed text-foam hover:bg-deep",
-  ghost: "bg-white/[0.06] text-mist ring-1 ring-white/10 hover:bg-white/[0.1]",
-  water: "water text-riverbed hover:brightness-110",
+  primary: "bg-chalk text-ink hover:bg-white",
+  light: "bg-ink text-chalk hover:bg-panel",
+  ghost: "bg-white/[0.06] text-sand ring-1 ring-white/10 hover:bg-white/[0.1]",
+  accent: "glow text-ink hover:brightness-110",
 };
 
 export function Button({ children, href, onClick, variant = "primary", size = "md", disabled, type = "button", className = "" }: BtnProps) {
@@ -41,24 +41,24 @@ export function Button({ children, href, onClick, variant = "primary", size = "m
 export function Nav({ right }: { right?: React.ReactNode }) {
   return (
     <header className="sticky top-3 z-40 px-3 sm:top-4 sm:px-6">
-      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-white/10 bg-riverbed/75 pr-2 pl-5 backdrop-blur-xl">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between rounded-full border border-white/10 bg-ink/75 pr-2 pl-5 backdrop-blur-xl">
         <Link href="/" aria-label="Rillo home">
           <Logo />
         </Link>
         <div className="hidden items-center gap-7 text-[15px] text-stone md:flex">
-          <Link href="/#how" className="hover:text-foam">
+          <Link href="/#how" className="hover:text-chalk">
             How it works
           </Link>
-          <Link href="/#fees" className="hover:text-foam">
+          <Link href="/#fees" className="hover:text-chalk">
             Fees
           </Link>
-          <Link href="/#refer" className="hover:text-foam">
+          <Link href="/#refer" className="hover:text-chalk">
             Referrals
           </Link>
-          <Link href="/#build" className="hover:text-foam">
+          <Link href="/#build" className="hover:text-chalk">
             For developers
           </Link>
-          <Link href="/@studio-ada" className="hover:text-foam">
+          <Link href="/@studio-ada" className="hover:text-chalk">
             Example shop
           </Link>
         </div>
@@ -80,7 +80,7 @@ export function Footer() {
         <p className="max-w-md leading-relaxed">
           Running on {STELLAR.name}. Contract{" "}
           <a
-            className="font-mono text-[13px] text-mist underline decoration-white/20 underline-offset-4 hover:decoration-glacier"
+            className="font-mono text-[13px] text-sand underline decoration-white/20 underline-offset-4 hover:decoration-ember"
             href={`${STELLAR.explorer}/contract/${RILLO_CONTRACT}`}
             target="_blank"
             rel="noreferrer"
@@ -97,7 +97,7 @@ export function Footer() {
 export function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
     <label className="flex flex-col gap-2">
-      <span className="text-[14px] font-medium text-mist">{label}</span>
+      <span className="text-[14px] font-medium text-sand">{label}</span>
       {children}
       {hint && <span className="text-[13px] text-stone">{hint}</span>}
     </label>
@@ -105,13 +105,13 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 }
 
 export const inputCls =
-  "h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-[15px] text-foam placeholder:text-slate outline-none transition focus:border-glacier/60 focus:bg-white/[0.06]";
+  "h-12 w-full rounded-xl border border-white/10 bg-white/[0.04] px-4 text-[15px] text-chalk placeholder:text-slate outline-none transition focus:border-ember/60 focus:bg-white/[0.06]";
 
 export function Notice({ tone = "info", children }: { tone?: "info" | "error" | "ok"; children: React.ReactNode }) {
   const t = {
-    info: "border-white/10 bg-white/[0.04] text-mist",
-    error: "border-danger/30 bg-danger/[0.08] text-[#ffc9c9]",
-    ok: "border-ok/30 bg-ok/[0.08] text-[#c8f5e1]",
+    info: "border-white/10 bg-white/[0.04] text-sand",
+    error: "border-danger/30 bg-danger/[0.08] text-[#ffd0c7]",
+    ok: "border-ok/30 bg-ok/[0.08] text-[#cdeed4]",
   }[tone];
   return (
     <div role={tone === "error" ? "alert" : "status"} className={`rounded-xl border px-4 py-3 text-[14px] leading-relaxed ${t}`}>
@@ -126,7 +126,7 @@ export function TxLink({ hash, label }: { hash: string; label?: string }) {
       href={`${STELLAR.explorer}/tx/${hash}`}
       target="_blank"
       rel="noreferrer"
-      className="font-mono text-[13px] text-glacier underline decoration-glacier/30 underline-offset-4 hover:decoration-glacier"
+      className="font-mono text-[13px] text-ember underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
     >
       {label ?? `${hash.slice(0, 8)}…${hash.slice(-6)}`}
     </a>

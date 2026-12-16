@@ -53,7 +53,7 @@ export function Dashboard() {
     <button
       type="button"
       onClick={disconnect}
-      className="h-12 rounded-full bg-white/[0.06] px-4 font-mono text-[13px] text-mist ring-1 ring-white/10 hover:bg-white/10"
+      className="h-12 rounded-full bg-white/[0.06] px-4 font-mono text-[13px] text-sand ring-1 ring-white/10 hover:bg-white/10"
       title="Disconnect"
     >
       {short(address, 4)}
@@ -61,13 +61,13 @@ export function Dashboard() {
   ) : undefined;
 
   return (
-    <div className="riverlight flex min-h-screen flex-col">
+    <div className="haze flex min-h-screen flex-col">
       <Nav right={right} />
       <main className="mx-auto w-full max-w-6xl flex-1 px-6 pt-14 pb-24">
         {!address ? (
           <section className="mx-auto max-w-lg pt-10 text-center">
-            <h1 className="text-[44px] leading-[1.02] font-light tracking-[-0.04em] text-foam">Open your shop.</h1>
-            <p className="mx-auto mt-4 max-w-sm text-[17px] leading-relaxed text-mist/80">
+            <h1 className="text-[44px] leading-[1.02] font-light tracking-[-0.04em] text-chalk">Open your shop.</h1>
+            <p className="mx-auto mt-4 max-w-sm text-[17px] leading-relaxed text-sand/80">
               Connect the Stellar wallet you want to be paid in. Rillo never asks for your keys.
             </p>
             <div className="mt-8 flex justify-center">
@@ -77,7 +77,7 @@ export function Dashboard() {
             </div>
             <p className="mt-6 text-[14px] text-stone">
               New to Stellar? Install{" "}
-              <a className="text-mist underline underline-offset-4" href="https://www.freighter.app" target="_blank" rel="noreferrer">
+              <a className="text-sand underline underline-offset-4" href="https://www.freighter.app" target="_blank" rel="noreferrer">
                 Varial (formerly Freighter)
               </a>{" "}
               and switch it to testnet.
@@ -92,12 +92,12 @@ export function Dashboard() {
             <header className="flex flex-wrap items-end justify-between gap-6">
               <div>
                 <p className="text-[15px] text-stone">Your shop</p>
-                <h1 className="mt-1 text-[44px] leading-none font-light tracking-[-0.04em] text-foam">@{seller.handle}</h1>
+                <h1 className="mt-1 text-[44px] leading-none font-light tracking-[-0.04em] text-chalk">@{seller.handle}</h1>
               </div>
               <div className="tnum flex gap-10">
                 <Stat label="Sales" value={String(seller.count)} />
                 <Stat label="USDC received" value={usdc(seller.sales)} />
-                <Link href={`/@${seller.handle}`} className="self-end pb-1 text-[15px] text-glacier underline decoration-glacier/30 underline-offset-4">
+                <Link href={`/@${seller.handle}`} className="self-end pb-1 text-[15px] text-ember underline decoration-ember/30 underline-offset-4">
                   View your shop
                 </Link>
               </div>
@@ -117,7 +117,7 @@ export function Dashboard() {
                   role="tab"
                   aria-selected={tab === k}
                   onClick={() => setTab(k)}
-                  className={`h-10 shrink-0 rounded-full px-5 text-[15px] transition ${tab === k ? "bg-foam text-riverbed" : "text-mist hover:bg-white/[0.06]"}`}
+                  className={`h-10 shrink-0 rounded-full px-5 text-[15px] transition ${tab === k ? "bg-chalk text-ink" : "text-sand hover:bg-white/[0.06]"}`}
                 >
                   {l}
                 </button>
@@ -140,7 +140,7 @@ export function Dashboard() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[28px] leading-none font-light text-foam">{value}</p>
+      <p className="text-[28px] leading-none font-light text-chalk">{value}</p>
       <p className="mt-1.5 text-[14px] text-stone">{label}</p>
     </div>
   );
@@ -162,13 +162,13 @@ function Onboard({ address, onDone }: { address: string; onDone: () => void }) {
   return (
     <section className="mx-auto grid max-w-4xl gap-12 lg:grid-cols-[1fr_1fr]">
       <div>
-        <h1 className="text-[44px] leading-[1.02] font-light tracking-[-0.04em] text-foam">Pick your shop name.</h1>
-        <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-mist/80">
+        <h1 className="text-[44px] leading-[1.02] font-light tracking-[-0.04em] text-chalk">Pick your shop name.</h1>
+        <p className="mt-4 max-w-sm text-[17px] leading-relaxed text-sand/80">
           It becomes your shop address and shows on every link you share. You can change it later.
         </p>
       </div>
       <form
-        className="flex flex-col gap-5 rounded-[28px] border border-white/[0.08] bg-deep/80 p-7"
+        className="flex flex-col gap-5 rounded-[28px] border border-white/[0.08] bg-panel/80 p-7"
         onSubmit={async (e) => {
           e.preventDefault();
           setErr("");
@@ -187,7 +187,7 @@ function Onboard({ address, onDone }: { address: string; onDone: () => void }) {
         }}
       >
         <Field label="Shop name" hint="3 to 20 characters: lowercase letters, numbers, - or _">
-          <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04] pl-4 focus-within:border-glacier/60">
+          <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04] pl-4 focus-within:border-ember/60">
             <span className="text-stone">rillo/@</span>
             <input
               autoFocus
@@ -195,16 +195,16 @@ function Onboard({ address, onDone }: { address: string; onDone: () => void }) {
               onChange={(e) => setHandle(e.target.value.toLowerCase().replace(/[^a-z0-9_-]/g, ""))}
               maxLength={20}
               placeholder="studio-ada"
-              className="h-12 w-full bg-transparent pr-4 text-[15px] text-foam outline-none placeholder:text-slate"
+              className="h-12 w-full bg-transparent pr-4 text-[15px] text-chalk outline-none placeholder:text-slate"
             />
           </div>
         </Field>
         {ref && (
           <div className="flex items-center justify-between rounded-xl bg-white/[0.04] px-4 py-3 text-[14px]">
             <span className="text-stone">
-              Invited by <span className="font-mono text-mist">{short(ref, 5)}</span>
+              Invited by <span className="font-mono text-sand">{short(ref, 5)}</span>
             </span>
-            <button type="button" onClick={() => setRef(null)} className="text-stone underline underline-offset-4 hover:text-mist">
+            <button type="button" onClick={() => setRef(null)} className="text-stone underline underline-offset-4 hover:text-sand">
               Remove
             </button>
           </div>
@@ -212,7 +212,7 @@ function Onboard({ address, onDone }: { address: string; onDone: () => void }) {
         <p className="text-[14px] leading-relaxed text-stone">
           Your wallet will ask you to sign up to two things: accepting USDC (if it doesn&apos;t yet), and creating your shop.
         </p>
-        <Button type="submit" size="lg" variant="water" disabled={!valid || busy}>
+        <Button type="submit" size="lg" variant="glow" disabled={!valid || busy}>
           {busy ? "Waiting for your wallet…" : "Create my shop"}
         </Button>
         {err && <Notice tone="error">{err}</Notice>}
@@ -225,8 +225,8 @@ function TrustBanner({ address, onDone }: { address: string; onDone: () => void 
   const { signAndSend } = useWallet();
   const [err, setErr] = useState("");
   return (
-    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-signal/30 bg-signal/[0.07] px-5 py-4">
-      <p className="text-[15px] text-mist">Your wallet can&apos;t receive USDC yet, so payments to you would fail.</p>
+    <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-gold/30 bg-gold/[0.07] px-5 py-4">
+      <p className="text-[15px] text-sand">Your wallet can&apos;t receive USDC yet, so payments to you would fail.</p>
       <Button
         onClick={async () => {
           try {
@@ -312,7 +312,7 @@ function CreateLink({ address, onCreated }: { address: string; onCreated: () => 
 
   return (
     <form
-      className="flex flex-col gap-5 rounded-[28px] border border-white/[0.08] bg-deep/80 p-6"
+      className="flex flex-col gap-5 rounded-[28px] border border-white/[0.08] bg-panel/80 p-6"
       onSubmit={async (e) => {
         e.preventDefault();
         setErr("");
@@ -340,7 +340,7 @@ function CreateLink({ address, onCreated }: { address: string; onCreated: () => 
         }
       }}
     >
-      <h2 className="text-[20px] font-medium text-foam">New link</h2>
+      <h2 className="text-[20px] font-medium text-chalk">New link</h2>
       <div role="radiogroup" aria-label="Link type" className="grid grid-cols-3 gap-1 rounded-2xl bg-white/[0.05] p-1">
         {["Product", "Tip jar", "Invoice"].map((l, i) => (
           <button
@@ -349,7 +349,7 @@ function CreateLink({ address, onCreated }: { address: string; onCreated: () => 
             role="radio"
             aria-checked={kind === i}
             onClick={() => setKind(i)}
-            className={`h-10 rounded-xl text-[14px] transition ${kind === i ? "bg-foam text-riverbed" : "text-mist hover:bg-white/[0.06]"}`}
+            className={`h-10 rounded-xl text-[14px] transition ${kind === i ? "bg-chalk text-ink" : "text-sand hover:bg-white/[0.06]"}`}
           >
             {l}
           </button>
@@ -375,13 +375,13 @@ function CreateLink({ address, onCreated }: { address: string; onCreated: () => 
         </div>
       )}
       <Field label={kind === 1 ? "Minimum (optional)" : "Price"} hint={priceErr || "In USDC. Buyers can pay from Stellar, Base or Ethereum."}>
-        <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04] pr-4 focus-within:border-glacier/60">
+        <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04] pr-4 focus-within:border-ember/60">
           <input
             inputMode="decimal"
             value={price}
             onChange={(e) => setPrice(e.target.value.replace(/[^\d.]/g, ""))}
             placeholder={kind === 1 ? "1" : "25"}
-            className="tnum h-12 w-full bg-transparent px-4 text-[15px] text-foam outline-none placeholder:text-slate"
+            className="tnum h-12 w-full bg-transparent px-4 text-[15px] text-chalk outline-none placeholder:text-slate"
           />
           <span className="text-stone">USDC</span>
         </div>
@@ -400,7 +400,7 @@ function CreateLink({ address, onCreated }: { address: string; onCreated: () => 
           On a {usdc(units)} sale you keep {usdc(units - (units * BigInt(FEE.bps)) / 10000n)} USDC.
         </p>
       )}
-      <Button type="submit" variant="water" size="lg" disabled={!ok || busy}>
+      <Button type="submit" variant="glow" size="lg" disabled={!ok || busy}>
         {busy ? "Waiting for your wallet…" : "Create link"}
       </Button>
       {err && <Notice tone="error">{err}</Notice>}
@@ -422,13 +422,13 @@ function LinkRow({ link, onToggled }: { link: RLink; onToggled: () => void }) {
   const [busy, setBusy] = useState(false);
   const url = typeof window !== "undefined" ? `${location.origin}/l/${link.id}` : `/l/${link.id}`;
   return (
-    <li className={`flex flex-wrap items-center gap-4 rounded-[20px] border border-white/[0.07] bg-deep/60 p-5 ${link.active ? "" : "opacity-60"}`}>
+    <li className={`flex flex-wrap items-center gap-4 rounded-[20px] border border-white/[0.07] bg-panel/60 p-5 ${link.active ? "" : "opacity-60"}`}>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-[13px] text-stone">
           {KIND_LABEL[link.kind]} · #{link.id}
-          {!link.active && <span className="rounded-full bg-white/10 px-2 py-0.5 text-mist">{link.kind === 2 && link.paidCount > 0 ? "Paid" : "Closed"}</span>}
+          {!link.active && <span className="rounded-full bg-white/10 px-2 py-0.5 text-sand">{link.kind === 2 && link.paidCount > 0 ? "Paid" : "Closed"}</span>}
         </p>
-        <p className="mt-1 truncate text-[17px] text-foam">{link.title}</p>
+        <p className="mt-1 truncate text-[17px] text-chalk">{link.title}</p>
         <p className="tnum mt-1 text-[14px] text-stone">
           {link.kind === 1 ? (link.price > 0n ? `from ${usdc(link.price)}` : "any amount") : `${usdc(link.price)} USDC`} ·{" "}
           {link.paidCount} paid · {usdc(link.total)} received
@@ -442,11 +442,11 @@ function LinkRow({ link, onToggled }: { link: RLink; onToggled: () => void }) {
             setCopied(true);
             setTimeout(() => setCopied(false), 1500);
           }}
-          className="h-10 rounded-full bg-foam px-4 text-[14px] font-medium text-riverbed hover:bg-white"
+          className="h-10 rounded-full bg-chalk px-4 text-[14px] font-medium text-ink hover:bg-white"
         >
           {copied ? "Copied" : "Copy link"}
         </button>
-        <Link href={`/l/${link.id}`} className="h-10 rounded-full px-4 text-[14px] leading-10 text-mist ring-1 ring-white/10 hover:bg-white/[0.06]">
+        <Link href={`/l/${link.id}`} className="h-10 rounded-full px-4 text-[14px] leading-10 text-sand ring-1 ring-white/10 hover:bg-white/[0.06]">
           Open
         </Link>
         <button
@@ -463,7 +463,7 @@ function LinkRow({ link, onToggled }: { link: RLink; onToggled: () => void }) {
               setBusy(false);
             }
           }}
-          className="h-10 rounded-full px-4 text-[14px] text-stone hover:bg-white/[0.06] hover:text-mist disabled:opacity-40"
+          className="h-10 rounded-full px-4 text-[14px] text-stone hover:bg-white/[0.06] hover:text-sand disabled:opacity-40"
         >
           {busy ? "…" : link.active ? "Close" : "Reopen"}
         </button>
@@ -541,9 +541,9 @@ function Payments({ address }: { address: string }) {
                   <td className="px-5 py-3">#{r.linkId}</td>
                   <td className="px-5 py-3">{DOMAIN_NAMES[r.source] ?? r.source}</td>
                   <td className="px-5 py-3">{usdc(r.gross)}</td>
-                  <td className="px-5 py-3 text-foam">{usdc(r.net)}</td>
+                  <td className="px-5 py-3 text-chalk">{usdc(r.net)}</td>
                   <td className="px-5 py-3">
-                    <Link href={`/r/${r.txHash}`} className="font-mono text-[13px] text-glacier underline decoration-glacier/30 underline-offset-4">
+                    <Link href={`/r/${r.txHash}`} className="font-mono text-[13px] text-ember underline decoration-ember/30 underline-offset-4">
                       receipt
                     </Link>{" "}
                     <span className="text-stone">·</span> <TxLink hash={r.txHash} label="explorer" />
@@ -570,8 +570,8 @@ function Refer({ address }: { address: string }) {
   return (
     <section className="grid gap-10 lg:grid-cols-[1fr_1fr]">
       <div>
-        <h2 className="text-[32px] leading-tight font-light tracking-[-0.03em] text-foam">Earn a quarter of our fee on every seller you bring.</h2>
-        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mist/80">
+        <h2 className="text-[32px] leading-tight font-light tracking-[-0.03em] text-chalk">Earn a quarter of our fee on every seller you bring.</h2>
+        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-sand/80">
           It&apos;s written into their shop when they sign up through your link, and paid to you inside each of their
           sales. Nothing to claim, no minimum.
         </p>
@@ -595,10 +595,10 @@ function Embed({ address, handle }: { address: string; handle: string }) {
   return (
     <section className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
       <div>
-        <h2 className="text-[32px] leading-tight font-light tracking-[-0.03em] text-foam">A pay button for your own site.</h2>
-        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-mist/80">
+        <h2 className="text-[32px] leading-tight font-light tracking-[-0.03em] text-chalk">A pay button for your own site.</h2>
+        <p className="mt-4 max-w-md text-[16px] leading-relaxed text-sand/80">
           Paste this where the button should appear. Change <code className="font-mono text-[14px]">data-link</code> to any
-          of your link numbers, or link to your whole shop at <span className="text-mist">/@{handle}</span>.
+          of your link numbers, or link to your whole shop at <span className="text-sand">/@{handle}</span>.
         </p>
       </div>
       <CopySnippet code={`<script src="https://YOUR-RILLO-SITE/embed.js"\n  data-link="${first ?? 1}" async></script>`} />

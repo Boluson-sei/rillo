@@ -52,7 +52,7 @@ export function PayView({ id }: { id: number }) {
   if (link === undefined) return <div className="h-[520px] animate-pulse rounded-[28px] bg-white/[0.04]" />;
   if (link === null)
     return (
-      <div className="rounded-[28px] bg-deep p-8">
+      <div className="rounded-[28px] bg-panel p-8">
         <h1 className="text-[26px] font-light">This link doesn&apos;t exist.</h1>
         <p className="mt-3 text-stone">Check the address with whoever sent it to you.</p>
       </div>
@@ -75,10 +75,10 @@ export function PayView({ id }: { id: number }) {
 
   return (
     <div className="flex animate-rise flex-col gap-4">
-      <article className="rounded-[28px] bg-foam p-7 text-riverbed">
+      <article className="rounded-[28px] bg-chalk p-7 text-ink">
         <div className="flex items-center justify-between text-[14px] text-slate">
           {handle ? (
-            <Link href={`/@${handle}`} className="hover:text-riverbed">
+            <Link href={`/@${handle}`} className="hover:text-ink">
               @{handle}
             </Link>
           ) : (
@@ -99,14 +99,14 @@ export function PayView({ id }: { id: number }) {
                   onClick={() => setCustom(t)}
                   aria-pressed={custom === t}
                   className={`tnum h-11 rounded-full px-5 text-[15px] transition ${
-                    custom === t ? "bg-riverbed text-foam" : "border border-riverbed/15 hover:border-riverbed/40"
+                    custom === t ? "bg-ink text-chalk" : "border border-ink/15 hover:border-ink/40"
                   }`}
                 >
                   ${t}
                 </button>
               ))}
             </div>
-            <label className="mt-4 flex h-14 items-center gap-2 rounded-2xl border border-riverbed/15 px-4 focus-within:border-riverbed/50">
+            <label className="mt-4 flex h-14 items-center gap-2 rounded-2xl border border-ink/15 px-4 focus-within:border-ink/50">
               <span className="sr-only">Amount in USDC</span>
               <input
                 inputMode="decimal"
@@ -135,7 +135,7 @@ export function PayView({ id }: { id: number }) {
           )}
         </Notice>
       ) : (
-        <section className="rounded-[28px] border border-white/[0.08] bg-deep/80 p-5 backdrop-blur">
+        <section className="rounded-[28px] border border-white/[0.08] bg-panel/80 p-5 backdrop-blur">
           <h2 className="px-1 text-[15px] text-stone">Pay with USDC on</h2>
           <div role="radiogroup" className="mt-3 grid grid-cols-3 gap-2">
             {METHODS.map((m) => (
@@ -146,7 +146,7 @@ export function PayView({ id }: { id: number }) {
                 aria-checked={method === m.key}
                 onClick={() => setMethod(m.key)}
                 className={`flex flex-col items-start gap-2 rounded-2xl p-3 text-left transition ${
-                  method === m.key ? "bg-foam text-riverbed" : "bg-white/[0.04] text-mist hover:bg-white/[0.08]"
+                  method === m.key ? "bg-chalk text-ink" : "bg-white/[0.04] text-sand hover:bg-white/[0.08]"
                 }`}
               >
                 <ChainDot k={m.key} size={24} />
@@ -351,13 +351,13 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
               <li key={s.key} className="flex items-center gap-3">
                 <span
                   className={`tnum grid size-7 place-items-center rounded-full text-[13px] ${
-                    state === "done" ? "water text-riverbed" : state === "now" ? "bg-foam text-riverbed" : "bg-white/[0.06] text-stone"
+                    state === "done" ? "glow text-ink" : state === "now" ? "bg-chalk text-ink" : "bg-white/[0.06] text-stone"
                   }`}
                 >
                   {state === "done" ? "✓" : i + 1}
                 </span>
-                <span className={state === "next" ? "text-stone" : "text-foam"}>{s.label}</span>
-                {state === "now" && <span className="ml-auto size-2 animate-pulse rounded-full bg-glacier" />}
+                <span className={state === "next" ? "text-stone" : "text-chalk"}>{s.label}</span>
+                {state === "now" && <span className="ml-auto size-2 animate-pulse rounded-full bg-ember" />}
               </li>
             );
           })}
@@ -365,7 +365,7 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
         {burnTx && (
           <p className="text-[13px] text-stone">
             Sent on {cfg.short}:{" "}
-            <a className="font-mono text-glacier" href={`${cfg.explorer}/tx/${burnTx}`} target="_blank" rel="noreferrer">
+            <a className="font-mono text-ember" href={`${cfg.explorer}/tx/${burnTx}`} target="_blank" rel="noreferrer">
               {short(burnTx, 6)}
             </a>
             . You can close this page and come back; the payment will wait.
@@ -383,8 +383,8 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
           <dd>{usdc(amount!)} USDC</dd>
           <dt className="text-stone">Circle fast-transfer fee</dt>
           <dd>{(Number(plan.maxFee) / 1e6).toFixed(4)} USDC</dd>
-          <dt className="text-mist">You pay on {cfg.short}</dt>
-          <dd className="font-medium text-foam">{(Number(plan.amount) / 1e6).toFixed(4)} USDC</dd>
+          <dt className="text-sand">You pay on {cfg.short}</dt>
+          <dd className="font-medium text-chalk">{(Number(plan.amount) / 1e6).toFixed(4)} USDC</dd>
         </dl>
       )}
       {acct ? (
@@ -436,9 +436,9 @@ function PayButton({ children, onClick, disabled, busy }: { children: React.Reac
       type="button"
       onClick={onClick}
       disabled={disabled || busy}
-      className="water flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-[16px] font-medium text-riverbed transition hover:brightness-110 active:scale-[0.99] disabled:opacity-40"
+      className="glow flex h-14 w-full items-center justify-center gap-2 rounded-2xl text-[16px] font-medium text-ink transition hover:brightness-110 active:scale-[0.99] disabled:opacity-40"
     >
-      {busy && <span className="size-4 animate-spin rounded-full border-2 border-riverbed/30 border-t-riverbed" />}
+      {busy && <span className="size-4 animate-spin rounded-full border-2 border-ink/30 border-t-ink" />}
       {children}
     </button>
   );

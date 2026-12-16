@@ -19,7 +19,7 @@ export function LiveStats() {
 
   const cell = (label: string, value: string | null) => (
     <div className="flex flex-col gap-1">
-      <span className="tnum text-[28px] font-light tracking-[-0.02em] text-foam">{value ?? "–"}</span>
+      <span className="tnum text-[28px] font-light tracking-[-0.02em] text-chalk">{value ?? "–"}</span>
       <span className="text-[14px] text-stone">{label}</span>
     </div>
   );
@@ -35,7 +35,7 @@ export function LiveStats() {
             href={`${STELLAR.explorer}/contract/${RILLO_CONTRACT}`}
             target="_blank"
             rel="noreferrer"
-            className="font-mono text-[15px] text-glacier underline decoration-glacier/30 underline-offset-4 hover:decoration-glacier"
+            className="font-mono text-[15px] text-ember underline decoration-ember/30 underline-offset-4 hover:decoration-ember"
           >
             {RILLO_CONTRACT.slice(0, 8)}…{RILLO_CONTRACT.slice(-4)}
           </a>

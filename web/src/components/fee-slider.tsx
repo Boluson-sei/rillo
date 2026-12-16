@@ -14,7 +14,7 @@ export function FeeSlider() {
   const [amount, setAmount] = useState(250);
   const id = useId();
   return (
-    <div className="rounded-[28px] bg-foam p-6 text-riverbed sm:p-10">
+    <div className="rounded-[28px] bg-chalk p-6 text-ink sm:p-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <label htmlFor={id} className="text-[15px] text-slate">
           A sale of
@@ -31,7 +31,7 @@ export function FeeSlider() {
         step={5}
         value={amount}
         onChange={(e) => setAmount(Number(e.target.value))}
-        className="mt-6 h-2 w-full cursor-pointer accent-riverbed"
+        className="mt-6 h-2 w-full cursor-pointer accent-ink"
       />
       <ul className="mt-8 flex flex-col gap-5">
         {ROWS.map((r) => {
@@ -47,9 +47,9 @@ export function FeeSlider() {
                 you keep <span className={`text-[20px] ${r.ours ? "font-medium" : ""}`}>${money(keep)}</span>
                 <span className="block text-[13px] text-slate">fee ${money(fee)}</span>
               </p>
-              <div className="col-span-2 h-2 overflow-hidden rounded-full bg-riverbed/[0.07]">
+              <div className="col-span-2 h-2 overflow-hidden rounded-full bg-ink/[0.07]">
                 <div
-                  className={`h-full rounded-full transition-[width] duration-300 ${r.ours ? "water" : "bg-riverbed/25"}`}
+                  className={`h-full rounded-full transition-[width] duration-300 ${r.ours ? "glow" : "bg-ink/25"}`}
                   style={{ width: `${Math.max(2, (fee / (amount * 0.029 + 0.3)) * 100)}%` }}
                 />
               </div>

@@ -36,7 +36,7 @@ export function Receipt({ hash }: { hash: string }) {
   if (p === undefined) return <div className="h-[460px] animate-pulse rounded-[28px] bg-white/[0.04]" />;
   if (p === null)
     return (
-      <div className="rounded-[28px] bg-deep p-8">
+      <div className="rounded-[28px] bg-panel p-8">
         <h1 className="text-[26px] font-light">No Rillo payment in this transaction.</h1>
         <p className="mt-3 leading-relaxed text-stone">
           It may still be confirming, or it&apos;s older than the network keeps for quick lookups (about a week). It can
@@ -47,10 +47,10 @@ export function Receipt({ hash }: { hash: string }) {
 
   const from = DOMAIN_NAMES[p.source] ?? `domain ${p.source}`;
   return (
-    <article className="animate-rise overflow-hidden rounded-[28px] bg-foam text-riverbed">
+    <article className="animate-rise overflow-hidden rounded-[28px] bg-chalk text-ink">
       <div className="p-7">
         <div className="flex items-center justify-between">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-signal px-3 py-1 text-[13px] font-medium">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-gold px-3 py-1 text-[13px] font-medium">
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
               <path d="M2.5 6.2 5 8.5l4.5-5" stroke="currentColor" strokeWidth="1.8" fill="none" strokeLinecap="round" />
             </svg>
@@ -69,14 +69,14 @@ export function Receipt({ hash }: { hash: string }) {
             <>
               {" "}
               <span className="text-slate">to</span>{" "}
-              <Link href={`/@${handle}`} className="underline decoration-riverbed/20 underline-offset-4">
+              <Link href={`/@${handle}`} className="underline decoration-ink/20 underline-offset-4">
                 @{handle}
               </Link>
             </>
           )}
         </p>
       </div>
-      <dl className="tnum grid grid-cols-[1fr_auto] gap-y-2.5 border-t border-dashed border-riverbed/15 p-7 text-[15px]">
+      <dl className="tnum grid grid-cols-[1fr_auto] gap-y-2.5 border-t border-dashed border-ink/15 p-7 text-[15px]">
         <dt className="text-slate">Paid from</dt>
         <dd>{from}</dd>
         {p.payer && (
@@ -98,7 +98,7 @@ export function Receipt({ hash }: { hash: string }) {
         <dt className="text-slate">Stellar ledger</dt>
         <dd>{p.ledger.toLocaleString("en-US")}</dd>
       </dl>
-      <div className="flex items-center justify-between bg-riverbed px-7 py-4 text-[14px] text-stone">
+      <div className="flex items-center justify-between bg-ink px-7 py-4 text-[14px] text-stone">
         <span>Check it yourself</span>
         <TxLink hash={p.txHash} />
       </div>
