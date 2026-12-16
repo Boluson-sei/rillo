@@ -1,0 +1,17 @@
+[package]
+name = "rillo-checkout"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Rillo: pass-through checkout links on Stellar. Pays sellers from Stellar or from other chains (Circle CCTP V2) and splits the fee in the same transaction."
+license = "MIT"
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+doctest = false
+
+[dependencies]
+soroban-sdk = { workspace = true }
+
+[dev-dependencies]
+soroban-sdk = { workspace = true, features = ["testutils"] }
