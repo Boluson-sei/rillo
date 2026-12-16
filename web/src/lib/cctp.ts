@@ -11,6 +11,7 @@ import {
   createPublicClient,
   createWalletClient,
   custom,
+  fallback,
   http,
   parseAbi,
   toHex,
@@ -97,28 +98,54 @@ export async function connectEvm(chain: EvmChainKey) {
 
 export type BurnStep = "approve" | "burn" | "attest" | "settle" | "done";
 
+/** What's happening inside a step: waiting for the wallet, or for the chain (with the tx hash). */
+export type StepInfo = { wait: "wallet" } | { wait: "chain"; hash: string };
+
+/** Reads through the wallet's own connection first (most reliable), then a public RPC. */
+function reader(chain: EvmChainKey) {
+  return createPublicClient({
+    chain: VIEM_CHAIN[chain],
+    transport: fallback([custom(provider()), http(EVM_CHAINS[chain].rpc)]),
+    pollingInterval: 3_000,
+  });
+}
+
+async function confirmed(chain: EvmChainKey, hash: `0x${string}`, what: string) {
+  try {
+    const r = await reader(chain).waitForTransactionReceipt({ hash, timeout: 240_000 });
+    if (r.status !== "success") throw new Error(`The ${what} transaction failed on ${EVM_CHAINS[chain].name}.`);
+  } catch (e) {
+    if (e instanceof Error && /timed out|timeout/i.test(e.message)) {
+      throw new Error(
+        `${EVM_CHAINS[chain].name} hasn't confirmed the ${what} transaction after 4 minutes. Check it in MetaMask's Activity tab, then try again.`,
+      );
+    }
+    throw e;
+  }
+}
+
 /** Approve (if needed) and burn on the EVM chain. Returns the burn tx hash. */
 export async function burn(
   chain: EvmChainKey,
   linkId: number,
   amount: bigint,
   maxFee: bigint,
-  onStep: (s: BurnStep, info?: string) => void,
+  onStep: (s: BurnStep, info?: StepInfo) => void,
 ): Promise<`0x${string}`> {
   const cfg = EVM_CHAINS[chain];
   const c = VIEM_CHAIN[chain];
   const wallet = createWalletClient({ chain: c, transport: custom(provider()) });
-  const pub = createPublicClient({ chain: c, transport: http(cfg.rpc) });
   const [account] = await wallet.requestAddresses();
+  if ((await wallet.getChainId()) !== c.id) await wallet.switchChain({ id: c.id });
 
-  const allowance = await pub.readContract({
+  const allowance = await reader(chain).readContract({
     address: cfg.usdc,
     abi: erc20,
     functionName: "allowance",
     args: [account, CCTP.tokenMessengerV2],
   });
   if (allowance < amount) {
-    onStep("approve");
+    onStep("approve", { wait: "wallet" });
     const h = await wallet.writeContract({
       account,
       chain: c,
@@ -127,10 +154,11 @@ export async function burn(
       functionName: "approve",
       args: [CCTP.tokenMessengerV2, amount],
     });
-    await pub.waitForTransactionReceipt({ hash: h });
+    onStep("approve", { wait: "chain", hash: h });
+    await confirmed(chain, h, "approval");
   }
 
-  onStep("burn");
+  onStep("burn", { wait: "wallet" });
   const forwarder = contractBytes32(CCTP.forwarder);
   const hash = await wallet.writeContract({
     account,
@@ -140,8 +168,8 @@ export async function burn(
     functionName: "depositForBurnWithHook",
     args: [amount, CCTP.stellarDomain, forwarder, cfg.usdc, forwarder, maxFee, CCTP.fastFinality, hookData(linkId)],
   });
-  const receipt = await pub.waitForTransactionReceipt({ hash });
-  if (receipt.status !== "success") throw new Error("The burn transaction failed on " + cfg.name + ".");
+  onStep("burn", { wait: "chain", hash });
+  await confirmed(chain, hash, "payment");
   return hash;
 }
 

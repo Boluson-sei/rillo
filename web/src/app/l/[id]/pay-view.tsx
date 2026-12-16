@@ -17,7 +17,7 @@ import {
   usdcStatus,
   type Link as RLink,
 } from "@/lib/rillo";
-import { burn, burnAmounts, connectEvm, fastFeeBps, waitForAttestation, type BurnStep } from "@/lib/cctp";
+import { burn, burnAmounts, connectEvm, fastFeeBps, waitForAttestation, type BurnStep, type StepInfo } from "@/lib/cctp";
 import { useWallet } from "@/lib/wallet";
 import { setStored, useStored } from "@/lib/client";
 
@@ -270,6 +270,9 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
   const [acct, setAcct] = useState<{ account: string; balance: bigint } | null>(null);
   const [feeBps, setFeeBps] = useState<number | null>(null);
   const [step, setStep] = useState<BurnStep | null>(null);
+  const [info, setInfo] = useState<StepInfo | null>(null);
+  // Bumped on Cancel, so a wallet prompt answered later can't drag the page back.
+  const run = useRef(0);
   const [burnTx, setBurnTx] = useState("");
   const [err, setErr] = useState("");
   const stored = useStored(pendingKey(link.id));
@@ -301,16 +304,32 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
 
   const go = async () => {
     setErr("");
+    const me = ++run.current;
     try {
       if (!plan) return;
-      const p = await burn(chain, link.id, plan.amount, plan.maxFee, (s) => setStep(s));
+      const p = await burn(chain, link.id, plan.amount, plan.maxFee, (s, i) => {
+        if (run.current !== me) return;
+        setStep(s);
+        setInfo(i ?? null);
+      });
+      // The money has left the wallet: remember it even if the page was cancelled.
       const pending: Pending = { chain, burnTx: p, linkId: link.id };
       setStored(pendingKey(link.id), JSON.stringify(pending));
+      if (run.current !== me) return;
+      setInfo(null);
       await finish(pending);
     } catch (e) {
+      if (run.current !== me) return;
       setErr(explainError(e));
       setStep(null);
+      setInfo(null);
     }
+  };
+
+  const cancel = () => {
+    run.current++;
+    setStep(null);
+    setInfo(null);
   };
 
   if (resume && !step)
@@ -356,8 +375,22 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
                 >
                   {state === "done" ? "✓" : i + 1}
                 </span>
-                <span className={state === "next" ? "text-stone" : "text-chalk"}>{s.label}</span>
-                {state === "now" && <span className="ml-auto size-2 animate-pulse rounded-full bg-ember" />}
+                <span className="flex min-w-0 flex-col">
+                  <span className={state === "next" ? "text-stone" : "text-chalk"}>{s.label}</span>
+                  {state === "now" && info?.wait === "wallet" && (
+                    <span className="text-[13px] text-flame">Confirm it in MetaMask. If no window opened, click the MetaMask icon in your browser.</span>
+                  )}
+                  {state === "now" && info?.wait === "chain" && (
+                    <span className="text-[13px] text-stone">
+                      Waiting for {cfg.short} to confirm{" "}
+                      <a className="font-mono text-ember underline underline-offset-2" href={`${cfg.explorer}/tx/${info.hash}`} target="_blank" rel="noreferrer">
+                        {short(info.hash, 5)}
+                      </a>
+                      {cfg.key === "ethereum" ? " (usually 15–30 seconds)" : " (a few seconds)"}
+                    </span>
+                  )}
+                </span>
+                {state === "now" && <span className="ml-auto size-2 shrink-0 animate-pulse rounded-full bg-ember" />}
               </li>
             );
           })}
@@ -372,6 +405,11 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
           </p>
         )}
         {err && <Notice tone="error">{err}</Notice>}
+        {(step === "approve" || step === "burn") && !burnTx && (
+          <button type="button" onClick={cancel} className="self-start text-[13px] text-stone underline underline-offset-4 hover:text-sand">
+            Cancel
+          </button>
+        )}
       </div>
     );
 
