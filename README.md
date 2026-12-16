@@ -38,6 +38,7 @@ Contract tests: 14 passing (`cargo test`), including "contract keeps nothing" ch
 | Upgrade to current code (same contract ID) | [`cee7e282…8207`](https://stellar.expert/explorer/testnet/tx/cee7e2820920c1017ee6c2a2ddd17885d9e7e6decacd1da5d5a0a2f7fc808207) |
 | Demo shop `@studio-ada` registered | [`1bd25f9f…e452`](https://stellar.expert/explorer/testnet/tx/1bd25f9f86aed633b2f02b8f0a6bf3d34bf1bd0e9c3e46e6c00157169b5fe452) |
 | First real payment: 2 USDC on Stellar to @boluson (seller 1.985, fee 0.015) | [`a97881a7…814f`](https://stellar.expert/explorer/testnet/tx/a97881a73c874969bc3e20861cddc7c5b78cb65ae69e5dadb47fcfae2075814f) · [receipt](https://rillostellar.vercel.app/r/a97881a73c874969bc3e20861cddc7c5b78cb65ae69e5dadb47fcfae2075814f) |
+| **Cross-chain payment: 3 USDC from Ethereum Sepolia → Stellar.** In one Stellar tx Circle's forwarder mints 3.000002 USDC to Rillo, and Rillo pays the seller 2.977502 and the treasury 0.0225, keeping nothing | [`f30cb7e2…ee0f`](https://stellar.expert/explorer/testnet/tx/f30cb7e21bb5ed58c3b631083e1430ac9679caa9c73d1f86407da6635fd5ee0f) · [receipt](https://rillostellar.vercel.app/r/f30cb7e21bb5ed58c3b631083e1430ac9679caa9c73d1f86407da6635fd5ee0f) |
 | Circle USDC (SAC) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 | Circle CctpForwarder (Circle's) | `CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ` |
 
@@ -88,7 +89,6 @@ The web app is one Next.js project (`web/`): static pages plus one server route 
 
 ## Not built yet / honest limits
 
-- **Cross-chain path not yet run end to end with real faucet USDC.** It is covered by unit tests against a mock forwarder, and by a testnet simulation against Circle's live contracts: a correctly addressed message passes Rillo's checks and reaches Circle's contracts (which then reject the fake attestation), while wrongly addressed or wrong-chain messages are refused by Rillo. A real Base Sepolia → Stellar payment is next.
 - Payments list in the dashboard uses RPC events, which the network keeps for about a week. Lifetime totals per seller and per link are stored in the contract and always shown.
 - Sources: Base and Ethereum testnets. Arbitrum and Solana (both CCTP chains) are not wired up yet.
 - No seller webhooks yet (needs a server database).
