@@ -9,7 +9,7 @@ const plexMono = IBM_Plex_Mono({ variable: "--font-plex-mono", subsets: ["latin"
 export const metadata: Metadata = {
   title: { default: "Rillo · Get paid from any chain", template: "%s · Rillo" },
   description:
-    "Payment links and a small shop that take USDC from Ethereum, Base or Stellar and pay you on Stellar in about a minute. 0.75% per sale. Rillo never holds your money.",
+    "Payment links and a small shop that take USDC from Stellar, Ethereum, Base, Arbitrum or Polygon and pay you on Stellar in about a minute. 0.75% per sale. Rillo never holds your money.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

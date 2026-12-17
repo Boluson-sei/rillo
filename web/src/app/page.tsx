@@ -19,7 +19,7 @@ export default function Home() {
             </h1>
             <div className="flex flex-col gap-6 lg:pb-3">
               <p className="max-w-md text-[18px] leading-relaxed text-sand/85">
-                Share one link. Your buyer pays in USDC from Ethereum, Base or Stellar, and it lands in your
+                Share one link. Your buyer pays in USDC from Stellar, Ethereum, Base, Arbitrum or Polygon, and it lands in your
                 Stellar wallet about a minute later. 0.75% per sale, and Rillo never holds your money.
               </p>
               <div className="flex flex-wrap gap-3">
