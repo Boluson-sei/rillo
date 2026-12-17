@@ -115,6 +115,22 @@ function reader(chain: EvmChainKey) {
   });
 }
 
+/**
+ * Fee caps with real headroom: 3x the current base fee plus the tip. Testnet base
+ * fees (Arbitrum especially) move while the wallet window is open, and a cap that
+ * is only a little above the base fee gets refused. Only the actual fee is charged.
+ */
+async function fees(chain: EvmChainKey): Promise<{ maxFeePerGas: bigint; maxPriorityFeePerGas: bigint } | object> {
+  try {
+    const pub = reader(chain);
+    const [block, tip] = await Promise.all([pub.getBlock(), pub.estimateMaxPriorityFeePerGas().catch(() => 0n)]);
+    if (block.baseFeePerGas == null) return {};
+    return { maxFeePerGas: block.baseFeePerGas * 3n + tip, maxPriorityFeePerGas: tip };
+  } catch {
+    return {};
+  }
+}
+
 async function confirmed(chain: EvmChainKey, hash: `0x${string}`, what: string) {
   try {
     const r = await reader(chain).waitForTransactionReceipt({ hash, timeout: 240_000 });
@@ -191,6 +207,7 @@ async function burnOnce(
   if (allowance < amount) {
     onStep("approve", { wait: "wallet" });
     const h = await wallet.writeContract({
+      ...(await fees(chain)),
       account,
       chain: c,
       address: cfg.usdc,
@@ -205,6 +222,7 @@ async function burnOnce(
   onStep("burn", { wait: "wallet" });
   const forwarder = contractBytes32(CCTP.forwarder);
   const hash = await wallet.writeContract({
+    ...(await fees(chain)),
     account,
     chain: c,
     address: CCTP.tokenMessengerV2,
