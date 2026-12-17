@@ -216,7 +216,13 @@ fn split(cfg: &Config, gross: i128, has_ref: bool) -> Split {
 /// Sends the referral share. If the referrer can't receive USDC (no trustline,
 /// frozen, removed), the share goes to the treasury instead, so a referrer can
 /// never block a seller's sale. Returns what the referrer actually got.
-fn pay_referral(usdc: &token::Client, from: &Address, referrer: &Address, treasury: &Address, amount: i128) -> i128 {
+fn pay_referral(
+    usdc: &token::Client,
+    from: &Address,
+    referrer: &Address,
+    treasury: &Address,
+    amount: i128,
+) -> i128 {
     if amount <= 0 {
         return 0;
     }
@@ -355,7 +361,11 @@ impl Rillo {
         ids.push_back(id);
         put(&env, &lk, &ids);
         bump_instance(&env);
-        LinkCreated { seller, link_id: id }.publish(&env);
+        LinkCreated {
+            seller,
+            link_id: id,
+        }
+        .publish(&env);
         id
     }
 
@@ -396,7 +406,15 @@ impl Rillo {
         if let Some(r) = &referrer {
             s.referral = pay_referral(&usdc, &payer, r, &cfg.treasury, s.referral);
         }
-        Self::record(&env, link, referrer, Some(payer), cctp::STELLAR_DOMAIN, amount, s);
+        Self::record(
+            &env,
+            link,
+            referrer,
+            Some(payer),
+            cctp::STELLAR_DOMAIN,
+            amount,
+            s,
+        );
     }
 
     /// Finish a payment that started on another chain (Circle CCTP V2).
@@ -406,8 +424,8 @@ impl Rillo {
     pub fn settle_cctp(env: Env, message: Bytes, attestation: Bytes) {
         let cfg = config(&env);
         let me = env.current_contract_address();
-        let parsed = cctp::parse(&env, &message, &me)
-            .unwrap_or_else(|e| panic_with_error!(&env, e));
+        let parsed =
+            cctp::parse(&env, &message, &me).unwrap_or_else(|e| panic_with_error!(&env, e));
         let link = load_link(&env, parsed.link_id);
         let usdc = token::Client::new(&env, &cfg.usdc);
 
@@ -516,7 +534,11 @@ impl Rillo {
     }
 
     pub fn link_count(env: Env) -> u64 {
-        env.storage().instance().get::<_, u64>(&Key::NextId).unwrap_or(1) - 1
+        env.storage()
+            .instance()
+            .get::<_, u64>(&Key::NextId)
+            .unwrap_or(1)
+            - 1
     }
 }
 
