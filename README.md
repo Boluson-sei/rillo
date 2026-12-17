@@ -40,6 +40,7 @@ Contract tests: 14 passing (`cargo test`), including "contract keeps nothing" ch
 | First real payment: 2 USDC on Stellar to @boluson (seller 1.985, fee 0.015) | [`a97881a7…814f`](https://stellar.expert/explorer/testnet/tx/a97881a73c874969bc3e20861cddc7c5b78cb65ae69e5dadb47fcfae2075814f) · [receipt](https://rillostellar.vercel.app/r/a97881a73c874969bc3e20861cddc7c5b78cb65ae69e5dadb47fcfae2075814f) |
 | **Cross-chain payment: 3 USDC from Ethereum Sepolia → Stellar.** In one Stellar tx Circle's forwarder mints 3.000002 USDC to Rillo, and Rillo pays the seller 2.977502 and the treasury 0.0225, keeping nothing | [`f30cb7e2…ee0f`](https://stellar.expert/explorer/testnet/tx/f30cb7e21bb5ed58c3b631083e1430ac9679caa9c73d1f86407da6635fd5ee0f) · [receipt](https://rillostellar.vercel.app/r/f30cb7e21bb5ed58c3b631083e1430ac9679caa9c73d1f86407da6635fd5ee0f) |
 | **Cross-chain payment: 2 USDC from Base Sepolia → Stellar** (link #11). Circle's forwarder mints 2.000002 USDC to Rillo, which pays the seller 1.985002 and the treasury 0.015 in the same tx | [`c3cb144c…0d19`](https://stellar.expert/explorer/testnet/tx/c3cb144c7a60dda15068a43dccee32d02ceddde2a9c2fd3dd44cba0b8b130d19) · [receipt](https://rillostellar.vercel.app/r/c3cb144c7a60dda15068a43dccee32d02ceddde2a9c2fd3dd44cba0b8b130d19) |
+| **Cross-chain payment: 1 USDC from Arbitrum Sepolia → Stellar** (link #12). Rillo receives 1.000002 and pays the seller 0.992502 and the treasury 0.0075 in the same tx | [`b9c31e4e…0b32`](https://stellar.expert/explorer/testnet/tx/b9c31e4e85e7a0879d2f8254bf64dbde509d911bc8bd2b9be35ef51c4fda0b32) · [receipt](https://rillostellar.vercel.app/r/b9c31e4e85e7a0879d2f8254bf64dbde509d911bc8bd2b9be35ef51c4fda0b32) |
 | Circle USDC (SAC) | `CBIELTK6YBZJU5UP2WWQEUCYKLPU6AUNZ2BQ4WWFEIE3USCIHMXQDAMA` |
 | Circle CctpForwarder (Circle's) | `CA66Q2WFBND6V4UEB7RD4SAXSVIWMD6RA4X3U32ELVFGXV5PJK4T4VSZ` |
 
@@ -91,7 +92,7 @@ The web app is one Next.js project (`web/`): static pages plus one server route 
 ## Not built yet / honest limits
 
 - Payments list in the dashboard uses RPC events, which the network keeps for about a week. Lifetime totals per seller and per link are stored in the contract and always shown.
-- Sources: Base, Ethereum, Arbitrum and Polygon testnets (Ethereum and Base proven end to end, see above; Arbitrum and Polygon not yet run with a real payment). Solana (also a CCTP chain) is not wired up yet.
+- Sources: Base, Ethereum, Arbitrum and Polygon testnets (Ethereum, Base and Arbitrum proven end to end, see above; Polygon not yet run with a real payment). Solana (also a CCTP chain) is not wired up yet.
 - No seller webhooks yet (needs a server database).
 - Testnet only. The contract is unaudited.
 
