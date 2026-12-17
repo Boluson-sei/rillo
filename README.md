@@ -1,5 +1,7 @@
 # Rillo
 
+[![CI](https://github.com/Boluson-sei/rillo/actions/workflows/ci.yml/badge.svg)](https://github.com/Boluson-sei/rillo/actions/workflows/ci.yml)
+
 **Payment links and a small shop that take USDC from any chain and pay the seller on Stellar in about a minute, for 0.75%. Rillo never holds the money.**
 
 A seller connects a Stellar wallet, picks a shop name and makes links: a product with a price, a tip jar, or an invoice that closes once paid. A buyer opens the link and pays with USDC from a Stellar wallet, or from MetaMask on Base, Ethereum, Arbitrum or Polygon through Circle's CCTP. One Soroban contract call pays the seller, Rillo's fee and the seller's referrer at the same moment, so the contract's balance is zero before and after every payment.

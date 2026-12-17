@@ -70,7 +70,8 @@ fn setup<'a>() -> T<'a> {
     env.mock_all_auths_allowing_non_root_auth();
     let issuer = Address::generate(&env);
     let sac = env.register_stellar_asset_contract_v2(issuer);
-    sac.issuer().set_flag(soroban_sdk::testutils::IssuerFlags::RevocableFlag);
+    sac.issuer()
+        .set_flag(soroban_sdk::testutils::IssuerFlags::RevocableFlag);
     let usdc_id = sac.address();
     let fwd_id = env.register(MockForwarder, (usdc_id.clone(),));
     let admin = Address::generate(&env);
@@ -104,7 +105,15 @@ fn s(env: &Env, v: &str) -> String {
 }
 
 /// A CCTP V2 burn message bound for Stellar with the forwarder hook.
-fn message(env: &Env, source: u32, recipient: &Address, link_id: u64, amount6: u128, fee6: u128, nonce: u8) -> Bytes {
+fn message(
+    env: &Env,
+    source: u32,
+    recipient: &Address,
+    link_id: u64,
+    amount6: u128,
+    fee6: u128,
+    nonce: u8,
+) -> Bytes {
     let mut b = [0u8; 376 + 32 + 56 + 8];
     b[4..8].copy_from_slice(&source.to_be_bytes());
     b[8..12].copy_from_slice(&27u32.to_be_bytes());
@@ -123,9 +132,13 @@ fn message(env: &Env, source: u32, recipient: &Address, link_id: u64, amount6: u
 fn seller_with_link(t: &T, kind: u32, price: i128, referrer: Option<Address>) -> (Address, u64) {
     let seller = Address::generate(&t.env);
     t.rillo.register(&seller, &s(&t.env, "ada-shop"), &referrer);
-    let id = t
-        .rillo
-        .create_link(&seller, &kind, &s(&t.env, "Logo design"), &s(&t.env, ""), &price);
+    let id = t.rillo.create_link(
+        &seller,
+        &kind,
+        &s(&t.env, "Logo design"),
+        &s(&t.env, ""),
+        &price,
+    );
     (seller, id)
 }
 
@@ -217,7 +230,9 @@ fn settle_refuses_a_message_for_another_chain() {
     let mut raw = [0u8; 472];
     message(&t.env, 6, &t.rillo_id, id, 1_000_000, 0, 1).copy_into_slice(&mut raw);
     raw[8..12].copy_from_slice(&6u32.to_be_bytes()); // destination Base, not Stellar
-    let r = t.rillo.try_settle_cctp(&Bytes::from_slice(&t.env, &raw), &Bytes::new(&t.env));
+    let r = t
+        .rillo
+        .try_settle_cctp(&Bytes::from_slice(&t.env, &raw), &Bytes::new(&t.env));
     assert_eq!(r, Err(Ok(e(Error::BadMessage))));
 }
 
@@ -247,9 +262,15 @@ fn fixed_links_need_the_exact_price_and_invoices_close() {
     let (_seller, id) = seller_with_link(&t, KIND_INVOICE, 10 * USDC, None);
     let buyer = Address::generate(&t.env);
     t.usdc_admin.mint(&buyer, &(30 * USDC));
-    assert_eq!(t.rillo.try_pay(&buyer, &id, &(9 * USDC)), Err(Ok(e(Error::WrongAmount))));
+    assert_eq!(
+        t.rillo.try_pay(&buyer, &id, &(9 * USDC)),
+        Err(Ok(e(Error::WrongAmount)))
+    );
     t.rillo.pay(&buyer, &id, &(10 * USDC));
-    assert_eq!(t.rillo.try_pay(&buyer, &id, &(10 * USDC)), Err(Ok(e(Error::LinkClosed))));
+    assert_eq!(
+        t.rillo.try_pay(&buyer, &id, &(10 * USDC)),
+        Err(Ok(e(Error::LinkClosed)))
+    );
 }
 
 #[test]
@@ -258,7 +279,10 @@ fn open_links_take_any_amount_above_the_minimum() {
     let (seller, id) = seller_with_link(&t, KIND_OPEN, 2 * USDC, None);
     let buyer = Address::generate(&t.env);
     t.usdc_admin.mint(&buyer, &(10 * USDC));
-    assert_eq!(t.rillo.try_pay(&buyer, &id, &USDC), Err(Ok(e(Error::WrongAmount))));
+    assert_eq!(
+        t.rillo.try_pay(&buyer, &id, &USDC),
+        Err(Ok(e(Error::WrongAmount)))
+    );
     t.rillo.pay(&buyer, &id, &(5 * USDC));
     assert_eq!(t.usdc.balance(&seller), 4_9625000);
 }
@@ -267,7 +291,10 @@ fn open_links_take_any_amount_above_the_minimum() {
 fn fees_are_capped_in_code() {
     let t = setup();
     assert_eq!(t.rillo.try_set_fee(&201, &0), Err(Ok(e(Error::FeeTooHigh))));
-    assert_eq!(t.rillo.try_set_fee(&100, &5_001), Err(Ok(e(Error::FeeTooHigh))));
+    assert_eq!(
+        t.rillo.try_set_fee(&100, &5_001),
+        Err(Ok(e(Error::FeeTooHigh)))
+    );
     t.rillo.set_fee(&50, &5_000);
     assert_eq!(t.rillo.config().fee_bps, 50);
 }
@@ -278,10 +305,23 @@ fn handles_are_unique_and_validated() {
     let a = Address::generate(&t.env);
     let b = Address::generate(&t.env);
     t.rillo.register(&a, &s(&t.env, "kemi"), &None);
-    assert_eq!(t.rillo.try_register(&b, &s(&t.env, "kemi"), &None), Err(Ok(e(Error::HandleTaken))));
-    assert_eq!(t.rillo.try_register(&b, &s(&t.env, "Bad Handle"), &None), Err(Ok(e(Error::BadHandle))));
-    assert_eq!(t.rillo.try_register(&b, &s(&t.env, "ab"), &None), Err(Ok(e(Error::BadHandle))));
-    assert_eq!(t.rillo.try_register(&b, &s(&t.env, "bob"), &Some(b.clone())), Err(Ok(e(Error::SelfReferral))));
+    assert_eq!(
+        t.rillo.try_register(&b, &s(&t.env, "kemi"), &None),
+        Err(Ok(e(Error::HandleTaken)))
+    );
+    assert_eq!(
+        t.rillo.try_register(&b, &s(&t.env, "Bad Handle"), &None),
+        Err(Ok(e(Error::BadHandle)))
+    );
+    assert_eq!(
+        t.rillo.try_register(&b, &s(&t.env, "ab"), &None),
+        Err(Ok(e(Error::BadHandle)))
+    );
+    assert_eq!(
+        t.rillo
+            .try_register(&b, &s(&t.env, "bob"), &Some(b.clone())),
+        Err(Ok(e(Error::SelfReferral)))
+    );
     assert_eq!(t.rillo.by_handle(&s(&t.env, "kemi")), Some(a.clone()));
     // Renaming frees the old handle.
     t.rillo.register(&a, &s(&t.env, "kemi-studio"), &None);
@@ -292,10 +332,22 @@ fn handles_are_unique_and_validated() {
 fn only_sellers_can_create_links_and_storefront_lists_them() {
     let t = setup();
     let stranger = Address::generate(&t.env);
-    let r = t.rillo.try_create_link(&stranger, &KIND_FIXED, &s(&t.env, "x"), &s(&t.env, ""), &USDC);
+    let r = t.rillo.try_create_link(
+        &stranger,
+        &KIND_FIXED,
+        &s(&t.env, "x"),
+        &s(&t.env, ""),
+        &USDC,
+    );
     assert_eq!(r, Err(Ok(e(Error::NotOwner))));
     let (seller, _) = seller_with_link(&t, KIND_FIXED, USDC, None);
-    t.rillo.create_link(&seller, &KIND_OPEN, &s(&t.env, "Tip jar"), &s(&t.env, "Thanks!"), &0);
+    t.rillo.create_link(
+        &seller,
+        &KIND_OPEN,
+        &s(&t.env, "Tip jar"),
+        &s(&t.env, "Thanks!"),
+        &0,
+    );
     assert_eq!(t.rillo.links_of(&seller).len(), 2);
     assert_eq!(t.rillo.link_count(), 2);
 }
