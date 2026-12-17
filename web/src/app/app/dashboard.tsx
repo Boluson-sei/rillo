@@ -374,7 +374,7 @@ function CreateLink({ address, onCreated }: { address: string; onCreated: () => 
           </Field>
         </div>
       )}
-      <Field label={kind === 1 ? "Minimum (optional)" : "Price"} hint={priceErr || "In USDC. Buyers can pay from Stellar, Base or Ethereum."}>
+      <Field label={kind === 1 ? "Minimum (optional)" : "Price"} hint={priceErr || "In USDC. Buyers can pay from Stellar, Base, Ethereum, Arbitrum or Polygon."}>
         <div className="flex items-center rounded-xl border border-white/10 bg-white/[0.04] pr-4 focus-within:border-ember/60">
           <input
             inputMode="decimal"

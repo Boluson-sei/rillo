@@ -2,7 +2,7 @@
 
 **Payment links and a small shop that take USDC from any chain and pay the seller on Stellar in about a minute, for 0.75%. Rillo never holds the money.**
 
-A seller connects a Stellar wallet, picks a shop name and makes links: a product with a price, a tip jar, or an invoice that closes once paid. A buyer opens the link and pays with USDC from a Stellar wallet, or from MetaMask on Base or Ethereum through Circle's CCTP. One Soroban contract call pays the seller, Rillo's fee and the seller's referrer at the same moment, so the contract's balance is zero before and after every payment.
+A seller connects a Stellar wallet, picks a shop name and makes links: a product with a price, a tip jar, or an invoice that closes once paid. A buyer opens the link and pays with USDC from a Stellar wallet, or from MetaMask on Base, Ethereum, Arbitrum or Polygon through Circle's CCTP. One Soroban contract call pays the seller, Rillo's fee and the seller's referrer at the same moment, so the contract's balance is zero before and after every payment.
 
 Built for Stellar Hacks: Full Orbit (December 2026). Runs on **Stellar testnet**.
 
@@ -17,7 +17,7 @@ Freelancers, small online sellers and creators who get paid in dollars by people
 | Feature | Where |
 |---|---|
 | Pay a link from a Stellar wallet (one contract call, split in place) | `pay` in [contracts/checkout/src/lib.rs](contracts/checkout/src/lib.rs), UI in [web/src/app/l/[id]/pay-view.tsx](web/src/app/l/%5Bid%5D/pay-view.tsx) |
-| Pay from Base Sepolia / Ethereum Sepolia via CCTP V2: burn with Circle's forwarder hook, wait for Circle's attestation, relayer calls `settle_cctp`, the contract mints through Circle's `CctpForwarder` and splits in the same call | `settle_cctp` + [contracts/checkout/src/cctp.rs](contracts/checkout/src/cctp.rs), [web/src/lib/cctp.ts](web/src/lib/cctp.ts), [web/src/app/api/relay/route.ts](web/src/app/api/relay/route.ts) |
+| Pay from Base Sepolia / Ethereum Sepolia / Arbitrum Sepolia / Polygon Amoy via CCTP V2: burn with Circle's forwarder hook, wait for Circle's attestation, relayer calls `settle_cctp`, the contract mints through Circle's `CctpForwarder` and splits in the same call | `settle_cctp` + [contracts/checkout/src/cctp.rs](contracts/checkout/src/cctp.rs), [web/src/lib/cctp.ts](web/src/lib/cctp.ts), [web/src/app/api/relay/route.ts](web/src/app/api/relay/route.ts) |
 | Three link types: product (fixed price), tip jar (any amount above a minimum), invoice (closes once paid) | `create_link`, `KIND_*` in lib.rs |
 | Shop page at `/@handle` listing a seller's open links | `register`, `by_handle`, `links_of`; [web/src/app/s/[handle]/shop.tsx](web/src/app/s/%5Bhandle%5D/shop.tsx) |
 | Referral program: a referrer set at sign-up gets 25% of Rillo's fee on every sale, paid in the same transaction | `register`, `split` in lib.rs; Referrals tab in the dashboard |
@@ -65,7 +65,7 @@ Everything reads the deployed testnet contract by default, so the shop at `/@stu
 
 To try a payment:
 1. Install a Stellar wallet (Varial/Freighter, xBull, Albedo…) and switch it to testnet. Fund it with XLM from [Friendbot](https://lab.stellar.org/account/fund).
-2. Get test USDC at [faucet.circle.com](https://faucet.circle.com) (Stellar testnet, or Base Sepolia / Ethereum Sepolia for cross-chain; the EVM side also needs a little Sepolia ETH for gas).
+2. Get test USDC at [faucet.circle.com](https://faucet.circle.com) (Stellar testnet, or Base Sepolia / Ethereum Sepolia / Arbitrum Sepolia / Polygon Amoy for cross-chain; the EVM side also needs a little test ETH, or POL on Polygon, for gas).
 3. Open `/app` to make your own shop and links, or pay `/l/2` (tip jar) from another wallet.
 
 ### Contract
@@ -90,7 +90,7 @@ The web app is one Next.js project (`web/`): static pages plus one server route 
 ## Not built yet / honest limits
 
 - Payments list in the dashboard uses RPC events, which the network keeps for about a week. Lifetime totals per seller and per link are stored in the contract and always shown.
-- Sources: Base and Ethereum testnets. Arbitrum and Solana (both CCTP chains) are not wired up yet.
+- Sources: Base, Ethereum, Arbitrum and Polygon testnets (Ethereum proven end to end, see above). Solana (also a CCTP chain) is not wired up yet.
 - No seller webhooks yet (needs a server database).
 - Testnet only. The contract is unaudited.
 

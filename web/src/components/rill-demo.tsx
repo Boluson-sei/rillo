@@ -184,6 +184,23 @@ export function ChainDot({ k, dim, size = 26 }: { k: string; dim?: boolean; size
         <span className="block rounded-[2px] bg-white" style={{ width: size * 0.38, height: size * 0.38 }} />
       </span>
     );
+  if (k === "arbitrum")
+    return (
+      <span className={`${base} bg-[#213147]`} style={s}>
+        <svg width={size * 0.6} height={size * 0.6} viewBox="0 0 16 16" aria-hidden>
+          <path d="M8 1.5 13.6 4.75v6.5L8 14.5 2.4 11.25v-6.5z" fill="none" stroke="#9DCCED" strokeWidth="1.3" />
+          <path d="M6.6 4.8 4.4 10.6h1.5l2.2-5.8zM9.4 4.8h-1.5l2.2 5.8h1.5z" fill="#28A0F0" />
+        </svg>
+      </span>
+    );
+  if (k === "polygon")
+    return (
+      <span className={`${base} bg-[#7B3FE4]`} style={s}>
+        <svg width={size * 0.56} height={size * 0.56} viewBox="0 0 16 16" aria-hidden>
+          <path d="M3 5.5 6 3.8l3 1.7v3.4L6 10.6 3 8.9zM7 7.1l3-1.7 3 1.7v3.4l-3 1.7-3-1.7z" fill="none" stroke="#fff" strokeWidth="1.3" strokeLinejoin="round" />
+        </svg>
+      </span>
+    );
   if (k === "stellar")
     return (
       <span className={`${base} bg-black ring-1 ring-white/25`} style={s}>

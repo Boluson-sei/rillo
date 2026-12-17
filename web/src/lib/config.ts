@@ -33,7 +33,10 @@ export const CCTP = {
   fastFinality: 1000,
 };
 
-export type EvmChainKey = "base" | "ethereum";
+export type EvmChainKey = "base" | "ethereum" | "arbitrum" | "polygon";
+
+/** Where to get free test gas, shown when a wallet has none. */
+type GasFaucet = { label: string; url: string; note: string };
 
 export const EVM_CHAINS: Record<
   EvmChainKey,
@@ -46,6 +49,13 @@ export const EVM_CHAINS: Record<
     usdc: `0x${string}`;
     rpc: string;
     explorer: string;
+    /** Native token that pays network fees. */
+    gasToken: string;
+    /** Least native balance (wei) that safely covers an approval and a burn. */
+    minGas: bigint;
+    /** A typical top-up that is plenty, in words. */
+    gasPlenty: string;
+    faucet?: GasFaucet;
   }
 > = {
   base: {
@@ -57,6 +67,9 @@ export const EVM_CHAINS: Record<
     usdc: "0x036CbD53842c5426634e7929541eC2318f3dCF7e",
     rpc: "https://sepolia.base.org",
     explorer: "https://sepolia.basescan.org",
+    gasToken: "ETH",
+    minGas: 300_000_000_000_000n,
+    gasPlenty: "0.001 ETH",
   },
   ethereum: {
     key: "ethereum",
@@ -67,6 +80,50 @@ export const EVM_CHAINS: Record<
     usdc: "0x1c7D4B196Cb0C7B01d743Fbc6116a902379C7238",
     rpc: "https://ethereum-sepolia-rpc.publicnode.com",
     explorer: "https://sepolia.etherscan.io",
+    gasToken: "ETH",
+    minGas: 300_000_000_000_000n,
+    gasPlenty: "0.001 ETH",
+    faucet: {
+      label: "Sepolia PoW faucet",
+      url: "https://sepolia-faucet.pk910.de",
+      note: "works without a mainnet balance: keep its page open a few minutes while it earns test ETH.",
+    },
+  },
+  arbitrum: {
+    key: "arbitrum",
+    name: "Arbitrum Sepolia",
+    short: "Arbitrum",
+    chainId: 421614,
+    domain: 3,
+    usdc: "0x75faf114eafb1BDbe2F0316DF893fd58CE46AA4d",
+    rpc: "https://sepolia-rollup.arbitrum.io/rpc",
+    explorer: "https://sepolia.arbiscan.io",
+    gasToken: "ETH",
+    minGas: 300_000_000_000_000n,
+    gasPlenty: "0.001 ETH",
+    faucet: {
+      label: "Arbitrum bridge",
+      url: "https://bridge.arbitrum.io/?sourceChain=sepolia&destinationChain=arbitrum-sepolia",
+      note: "moves Sepolia ETH (free from the Sepolia PoW faucet) over to Arbitrum Sepolia in about 15 minutes.",
+    },
+  },
+  polygon: {
+    key: "polygon",
+    name: "Polygon Amoy",
+    short: "Polygon",
+    chainId: 80002,
+    domain: 7,
+    usdc: "0x41E94Eb019C0762f9Bfcf9Fb1E58725BfB0e7582",
+    rpc: "https://polygon-amoy-bor-rpc.publicnode.com",
+    explorer: "https://amoy.polygonscan.com",
+    gasToken: "POL",
+    minGas: 50_000_000_000_000_000n,
+    gasPlenty: "0.1 POL",
+    faucet: {
+      label: "Polygon faucet",
+      url: "https://faucet.polygon.technology",
+      note: "gives free test POL for Amoy.",
+    },
   },
 };
 

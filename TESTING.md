@@ -40,6 +40,8 @@ Open any link (yours, or the demo tip jar at `/l/2`), choose **Stellar**, connec
    - More options (thirdweb, QuickNode, Chainstack): https://docs.base.org/base-chain/tools/network-faucets
 4. On a Rillo link choose **Base**, press **Connect wallet on Base**, then **Pay from Base**. MetaMask asks twice: allow USDC, then send. The page then waits for Circle to confirm (usually under a minute) and finishes the payment on Stellar. You end on the receipt, which says **Paid from Base**.
 
+**Other chains:** Ethereum, Arbitrum and Polygon work the same way. Pick them on the link and get USDC for that chain at faucet.circle.com. Gas: Sepolia ETH from https://sepolia-faucet.pk910.de (no mainnet balance needed), Arbitrum Sepolia ETH by bridging that Sepolia ETH at https://bridge.arbitrum.io, Polygon Amoy POL from https://faucet.polygon.technology.
+
 If you close the page halfway, open the same link again and choose Base: it offers **Finish this payment**, so nothing is lost or paid twice.
 
 ## What to collect for the submission

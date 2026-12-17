@@ -17,7 +17,7 @@ import {
   usdcStatus,
   type Link as RLink,
 } from "@/lib/rillo";
-import { MIN_GAS_WEI, burn, burnAmounts, connectEvm, fastFeeBps, waitForAttestation, type BurnStep, type StepInfo } from "@/lib/cctp";
+import { burn, burnAmounts, connectEvm, fastFeeBps, waitForAttestation, type BurnStep, type StepInfo } from "@/lib/cctp";
 import { useWallet } from "@/lib/wallet";
 import { setStored, useStored } from "@/lib/client";
 
@@ -27,6 +27,8 @@ const METHODS: { key: Method; label: string; sub: string }[] = [
   { key: "stellar", label: "Stellar", sub: "Any Stellar wallet" },
   { key: "base", label: "Base", sub: "MetaMask or similar" },
   { key: "ethereum", label: "Ethereum", sub: "MetaMask or similar" },
+  { key: "arbitrum", label: "Arbitrum", sub: "MetaMask or similar" },
+  { key: "polygon", label: "Polygon", sub: "MetaMask or similar" },
 ];
 
 const TIPS = ["3", "5", "10", "25"];
@@ -451,26 +453,26 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
               <a className="underline underline-offset-4" href="https://faucet.circle.com" target="_blank" rel="noreferrer">
                 faucet.circle.com
               </a>
-              , plus a little {cfg.name} ETH for gas.
+              , plus a little {cfg.name} {cfg.gasToken} for gas.
             </Notice>
           )}
-          {acct.gas < MIN_GAS_WEI && (
+          {acct.gas < cfg.minGas && (
             <Notice>
-              This wallet has no {cfg.name} ETH to pay the network fee, so MetaMask can&apos;t send the payment. Get a
-              little free test ETH (0.001 is plenty) and press Check again.
-              {cfg.key === "ethereum" && (
+              This wallet doesn&apos;t have enough {cfg.name} {cfg.gasToken} to pay the network fee, so MetaMask can&apos;t send the
+              payment. Get a little free test {cfg.gasToken} ({cfg.gasPlenty} is plenty) and press Check again.
+              {cfg.faucet && (
                 <>
                   {" "}
                   The{" "}
-                  <a className="underline underline-offset-4" href="https://sepolia-faucet.pk910.de" target="_blank" rel="noreferrer">
-                    Sepolia PoW faucet
+                  <a className="underline underline-offset-4" href={cfg.faucet.url} target="_blank" rel="noreferrer">
+                    {cfg.faucet.label}
                   </a>{" "}
-                  works without a mainnet balance: keep its page open a few minutes while it earns test ETH.
+                  {cfg.faucet.note}
                 </>
               )}
             </Notice>
           )}
-          {acct.gas < MIN_GAS_WEI && (
+          {acct.gas < cfg.minGas && (
             <button
               type="button"
               className="self-start text-[13px] text-sand underline underline-offset-4"
@@ -482,7 +484,7 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
               Check again
             </button>
           )}
-          <PayButton onClick={go} disabled={!plan || acct.balance < plan.amount || acct.gas < MIN_GAS_WEI}>
+          <PayButton onClick={go} disabled={!plan || acct.balance < plan.amount || acct.gas < cfg.minGas}>
             {plan ? `Pay from ${cfg.short}` : "Enter an amount"}
           </PayButton>
         </>

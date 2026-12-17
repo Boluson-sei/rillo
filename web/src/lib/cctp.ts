@@ -17,10 +17,17 @@ import {
   toHex,
   type EIP1193Provider,
 } from "viem";
-import { baseSepolia, sepolia } from "viem/chains";
+import { arbitrumSepolia, baseSepolia, polygonAmoy, sepolia, type Chain } from "viem/chains";
 import { CCTP, EVM_CHAINS, RILLO_CONTRACT, type EvmChainKey } from "./config";
 
-const VIEM_CHAIN = { base: baseSepolia, ethereum: sepolia } as const;
+// Our own RPCs, so "add this network" in the wallet never points at a dead default endpoint.
+const withRpc = (c: Chain, key: EvmChainKey): Chain => ({ ...c, rpcUrls: { default: { http: [EVM_CHAINS[key].rpc] } } });
+const VIEM_CHAIN: Record<EvmChainKey, Chain> = {
+  base: withRpc(baseSepolia, "base"),
+  ethereum: withRpc(sepolia, "ethereum"),
+  arbitrum: withRpc(arbitrumSepolia, "arbitrum"),
+  polygon: withRpc(polygonAmoy, "polygon"),
+};
 
 const erc20 = parseAbi([
   "function balanceOf(address) view returns (uint256)",
@@ -72,7 +79,7 @@ export function burnAmounts(target6: bigint, feeBps: number): { amount: bigint; 
 
 function provider(): EIP1193Provider {
   const eth = (globalThis as { ethereum?: EIP1193Provider }).ethereum;
-  if (!eth) throw new Error("No EVM wallet found. Install MetaMask (or another browser wallet) to pay from Base or Ethereum.");
+  if (!eth) throw new Error("No EVM wallet found. Install MetaMask (or another browser wallet) to pay from Base, Ethereum, Arbitrum or Polygon.");
   return eth;
 }
 
@@ -95,9 +102,6 @@ export async function connectEvm(chain: EvmChainKey) {
 }
 
 export type BurnStep = "approve" | "burn" | "attest" | "settle" | "done";
-
-/** Enough native ETH for an approval and a burn on a testnet, with room to spare. */
-export const MIN_GAS_WEI = 300_000_000_000_000n; // 0.0003 ETH
 
 /** What's happening inside a step: waiting for the wallet, or for the chain (with the tx hash). */
 export type StepInfo = { wait: "wallet" } | { wait: "chain"; hash: string };
