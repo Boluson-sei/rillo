@@ -86,6 +86,8 @@ export function explainError(e: unknown): string {
   if (/trustline|TrustLine|#13\b.*balance|resulting balance is not within/i.test(msg))
     return "That account can't hold USDC yet, or doesn't have enough. Add USDC to the wallet first.";
   if (/balance is not sufficient|insufficient/i.test(msg)) return "Not enough USDC in this wallet.";
+  if (/not been authorized by the user/i.test(msg))
+    return "Your wallet hasn't allowed this site to use that account or network. In MetaMask, open the connected-site icon for this site, tick your account and this network, then try again.";
   if (/User declined|rejected|denied/i.test(msg)) return "You closed the wallet without signing.";
   return msg.length > 220 ? msg.slice(0, 220) + "…" : msg;
 }

@@ -129,8 +129,40 @@ async function confirmed(chain: EvmChainKey, hash: `0x${string}`, what: string) 
   }
 }
 
-/** Approve (if needed) and burn on the EVM chain. Returns the burn tx hash. */
+/** MetaMask error 4100: this site may not use that account, or that network. */
+export function isUnauthorized(e: unknown): boolean {
+  let x: unknown = e;
+  for (let i = 0; i < 8 && x; i++) {
+    if ((x as { code?: number }).code === 4100) return true;
+    x = (x as { cause?: unknown }).cause;
+  }
+  return /not been authorized by the user/i.test(e instanceof Error ? e.message : String(e));
+}
+
+/**
+ * Approve (if needed) and burn on the EVM chain. Returns the burn tx hash.
+ * If the wallet says this site isn't allowed to use the account or network
+ * (common after paying from another chain or switching accounts), it opens the
+ * wallet's permission screen once and starts over; a finished approval is reused.
+ */
 export async function burn(
+  chain: EvmChainKey,
+  linkId: number,
+  amount: bigint,
+  maxFee: bigint,
+  onStep: (s: BurnStep, info?: StepInfo) => void,
+): Promise<`0x${string}`> {
+  try {
+    return await burnOnce(chain, linkId, amount, maxFee, onStep);
+  } catch (e) {
+    if (!isUnauthorized(e)) throw e;
+    onStep("approve", { wait: "wallet" });
+    await provider().request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+    return burnOnce(chain, linkId, amount, maxFee, onStep);
+  }
+}
+
+async function burnOnce(
   chain: EvmChainKey,
   linkId: number,
   amount: bigint,
@@ -141,7 +173,14 @@ export async function burn(
   const c = VIEM_CHAIN[chain];
   const wallet = createWalletClient({ chain: c, transport: custom(provider()) });
   const [account] = await wallet.requestAddresses();
-  if ((await wallet.getChainId()) !== c.id) await wallet.switchChain({ id: c.id });
+  if ((await wallet.getChainId()) !== c.id) {
+    try {
+      await wallet.switchChain({ id: c.id });
+    } catch {
+      await wallet.addChain({ chain: c });
+      await wallet.switchChain({ id: c.id });
+    }
+  }
 
   const allowance = await reader(chain).readContract({
     address: cfg.usdc,
