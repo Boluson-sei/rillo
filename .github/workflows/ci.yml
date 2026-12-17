@@ -39,7 +39,11 @@ jobs:
           node-version: 24
           cache: npm
           cache-dependency-path: web/package-lock.json
-      - run: npm ci
+      # `npm install` (as Vercel does) rather than `npm ci`: npm resolves Tailwind's
+      # bundled optional WASM deps (@emnapi/*) differently per platform, and npm ci
+      # then reports them missing. Every other version still comes from the lockfile.
+      - name: Install (lockfile versions)
+        run: npm install --no-audit --no-fund
       - name: Route types
         run: npx next typegen
       - name: Type check
