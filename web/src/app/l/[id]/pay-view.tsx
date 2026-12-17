@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChainDot } from "@/components/rill-demo";
 import { Notice } from "@/components/ui";
-import { EVM_CHAINS, STELLAR, type EvmChainKey } from "@/lib/config";
+import { CCTP, EVM_CHAINS, STELLAR, type EvmChainKey } from "@/lib/config";
 import { KIND_LABEL, short, toUnits, usdc } from "@/lib/format";
 import {
   explainError,
@@ -380,6 +380,20 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
                   {state === "now" && info?.wait === "wallet" && (
                     <span className="text-[13px] text-flame">Confirm it in MetaMask. If no window opened, click the MetaMask icon in your browser.</span>
                   )}
+                  {state === "now" && info?.wait === "wallet" && plan && (
+                    <span className="mt-1 text-[13px] leading-relaxed text-stone">
+                      {s.key === "approve" ? (
+                        <>
+                          Check that MetaMask shows a spending cap of <span className="tnum text-sand">{fmt6(plan.amount)} USDC</span> for{" "}
+                          <span className="font-mono text-sand">{short(CCTP.tokenMessengerV2, 4)}</span> (Circle). If either differs, reject it.
+                        </>
+                      ) : (
+                        <>
+                          This sends <span className="tnum text-sand">{fmt6(plan.amount)} USDC</span> to Circle, who delivers it to the seller on Stellar.
+                        </>
+                      )}
+                    </span>
+                  )}
                   {state === "now" && info?.wait === "chain" && (
                     <span className="text-[13px] text-stone">
                       Waiting for {cfg.short} to confirm{" "}
@@ -489,10 +503,55 @@ function PayEvm({ chain, link, amount }: { chain: EvmChainKey; link: RLink; amou
         </PayButton>
       )}
       {err && <Notice tone="error">{err}</Notice>}
-      <p className="px-1 text-[13px] leading-relaxed text-stone">
-        Uses Circle&apos;s own transfer service (CCTP). The seller gets USDC on Stellar, usually within a minute.
-      </p>
+      <WalletExplainer chain={chain} amount={plan?.amount ?? null} />
     </div>
+  );
+}
+
+const fmt6 = (x: bigint) => (Number(x) / 1e6).toFixed(4);
+
+/** Says, before anything opens, exactly what the wallet will ask for, so a buyer can check it. */
+function WalletExplainer({ chain, amount }: { chain: EvmChainKey; amount: bigint | null }) {
+  const cfg = EVM_CHAINS[chain];
+  const sum = amount !== null ? `${fmt6(amount)} USDC` : "the amount above";
+  const circle = (
+    <a
+      className="font-mono text-sand underline decoration-edge underline-offset-2 hover:text-chalk"
+      href={`${cfg.explorer}/address/${CCTP.tokenMessengerV2}`}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {short(CCTP.tokenMessengerV2, 4)}
+    </a>
+  );
+  return (
+    <section className="mt-1 rounded-2xl border border-edge/70 bg-white/[0.02] p-4 text-[13px] leading-relaxed">
+      <h3 className="text-[14px] font-medium text-sand">What your wallet will ask</h3>
+      <ol className="mt-2.5 flex flex-col gap-2.5 text-stone">
+        <li className="flex gap-2.5">
+          <span className="tnum mt-px grid size-5 shrink-0 place-items-center rounded-full bg-white/[0.06] text-[11px] text-sand">1</span>
+          <span>
+            <span className="text-sand">Allow {sum}.</span> A spending cap for Circle&apos;s transfer contract {circle}, for this payment only. Skipped if
+            you&apos;ve already allowed enough.
+          </span>
+        </li>
+        <li className="flex gap-2.5">
+          <span className="tnum mt-px grid size-5 shrink-0 place-items-center rounded-full bg-white/[0.06] text-[11px] text-sand">2</span>
+          <span>
+            <span className="text-sand">Send it.</span> Circle takes the USDC on {cfg.short} and delivers it on Stellar, where the Rillo contract
+            pays the seller in the same step, usually within a minute.
+          </span>
+        </li>
+      </ol>
+      <p className="mt-3 border-t border-edge/60 pt-3 text-stone">
+        Rillo never asks for an unlimited allowance, a signature or your recovery phrase, and never holds your money. Rillo is a new site,
+        so your wallet may show a warning. The two checks above are how to make sure.{" "}
+        <a className="text-sand underline decoration-edge underline-offset-2 hover:text-chalk" href="https://github.com/Boluson-sei/rillo" target="_blank" rel="noreferrer">
+          Read the code
+        </a>
+        .
+      </p>
+    </section>
   );
 }
 
